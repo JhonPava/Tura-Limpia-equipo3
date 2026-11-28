@@ -80,4 +80,4 @@ async function guardarUsuario(knex, {
   });
 }
 
-module.exports = { guardarUsuario, normalizarCorreo, LONGITUD_MINIMA_PASSWORD };
+module.exports = { guardarUsuario, nombreUsuarioLibre, normalizarCorreo, LONGITUD_MINIMA_PASSWORD };

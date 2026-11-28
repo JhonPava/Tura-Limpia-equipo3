@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/auth');
 const dashboardRoutes = require('./routes/dashboard');
+const conductoresRoutes = require('./routes/conductores');
 const { errorHandler, notFoundHandler } = require('./middleware/errors');
 const knex = require('./db');
 
@@ -26,6 +27,7 @@ app.get('/api/health', async (req, res, next) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/conductores', conductoresRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
