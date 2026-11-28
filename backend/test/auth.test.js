@@ -25,6 +25,15 @@ test('rechaza credenciales incorrectas', async () => {
   assert.equal(response.body.error.mensaje, 'Correo o contraseña incorrectos.');
 });
 
+test('responde en español si falta el correo o la contraseña', async () => {
+  for (const cuerpo of [{}, { email: 'admin@turalimpia.co' }, { password: 'Admin123*' }, { email: '', password: '' }]) {
+    const response = await request(app).post('/api/auth/login').send(cuerpo);
+    assert.equal(response.status, 400);
+    assert.equal(response.body.error.codigo, 'DATOS_INVALIDOS');
+    assert.equal(response.body.error.mensaje, 'Ingresa tu correo y tu contraseña.');
+  }
+});
+
 test('rechaza al operador sin permisos de administrador', async () => {
   const response = await request(app)
     .post('/api/auth/login')
