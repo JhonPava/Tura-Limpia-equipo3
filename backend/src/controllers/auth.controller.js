@@ -4,9 +4,15 @@ const { z } = require('zod');
 const knex = require('../db');
 const { crearError } = require('../middleware/errors');
 
+const FALTAN_DATOS = 'Ingresa tu correo y tu contraseña.';
+
+// required_error: el campo no llegó; invalid_type_error: llegó algo que no es texto.
+// Sin estos mensajes, zod responde "Required" en inglés.
 const loginSchema = z.object({
-  email: z.string().trim().min(1, 'Ingresa tu correo y tu contraseña.').email('Correo electrónico no válido.'),
-  password: z.string().min(1, 'Ingresa tu correo y tu contraseña.'),
+  email: z.string({ required_error: FALTAN_DATOS, invalid_type_error: 'El correo debe ser texto.' })
+    .trim().min(1, FALTAN_DATOS).email('Correo electrónico no válido.'),
+  password: z.string({ required_error: FALTAN_DATOS, invalid_type_error: 'La contraseña debe ser texto.' })
+    .min(1, FALTAN_DATOS),
 });
 
 async function login(req, res, next) {
@@ -16,7 +22,7 @@ async function login(req, res, next) {
       throw crearError(
         400,
         'DATOS_INVALIDOS',
-        resultado.error.errors[0]?.message || 'Ingresa tu correo y tu contraseña.',
+        resultado.error.errors[0]?.message || FALTAN_DATOS,
         resultado.error.flatten().fieldErrors,
       );
     }
