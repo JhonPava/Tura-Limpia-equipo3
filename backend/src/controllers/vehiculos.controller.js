@@ -4,10 +4,11 @@ const { crearError } = require('../middleware/errors');
 
 const ESTADOS_OPERATIVOS = ['DISPONIBLE', 'EN_SERVICIO', 'MANTENIMIENTO', 'FUERA_SERVICIO'];
 
-const texto = (campo, max) => z
-  .string({ required_error: `${campo} es obligatorio.`, invalid_type_error: `${campo} no es válido.` })
+// genero: 'o' para "El modelo es obligatorio", 'a' para "La placa es obligatoria"
+const texto = (campo, max, genero = 'o') => z
+  .string({ required_error: `${campo} es obligatori${genero}.`, invalid_type_error: `${campo} no es válid${genero}.` })
   .trim()
-  .min(1, `${campo} es obligatorio.`)
+  .min(1, `${campo} es obligatori${genero}.`)
   .max(max, `${campo} admite máximo ${max} caracteres.`);
 
 const fechaAdquisicion = z
@@ -21,16 +22,26 @@ const fechaAdquisicion = z
   .or(z.literal('').transform(() => null));
 
 const vehiculoSchema = z.object({
-  placa: texto('La placa', 10).transform((v) => v.toUpperCase()),
+  // Se quitan espacios y guiones para que "tlp-101" y "TLP 101" cuenten como la misma placa TLP101
+  placa: texto('La placa', 10, 'a')
+    .transform((v) => v.toUpperCase().replace(/[\s-]/g, ''))
+    .pipe(z.string().regex(/^[A-Z]{3}\d{3}$/, 'La placa debe tener 3 letras y 3 números, por ejemplo ABC123.')),
   numInterno: texto('El número interno', 20).transform((v) => v.toUpperCase()),
   tipo: texto('El tipo', 30),
-  marca: texto('La marca', 50),
+  marca: texto('La marca', 50, 'a'),
   modelo: texto('El modelo', 50),
-  capacidadTon: z.coerce.number()
-    .positive('La capacidad debe ser mayor que cero.')
-    .max(999.99, 'La capacidad no puede superar 999.99 toneladas.')
-    .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-8,
-      'La capacidad admite máximo dos decimales.'),
+  // Acepta número o texto con número ("11.5"); vacío cuenta como "no llegó"
+  capacidadTon: z.preprocess(
+    (v) => {
+      if (v === '' || v === null || v === undefined) return undefined;
+      return typeof v === 'string' ? Number(v.replace(',', '.')) : v;
+    },
+    z.number({ required_error: 'La capacidad es obligatoria.', invalid_type_error: 'La capacidad debe ser un número.' })
+      .positive('La capacidad debe ser mayor que cero.')
+      .max(999.99, 'La capacidad no puede superar 999.99 toneladas.')
+      .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-8,
+        'La capacidad admite máximo dos decimales.'),
+  ),
   fechaAdquisicion,
   estadoOperativo: z.enum(ESTADOS_OPERATIVOS, {
     errorMap: () => ({ message: `El estado operativo debe ser uno de: ${ESTADOS_OPERATIVOS.join(', ')}.` }),
