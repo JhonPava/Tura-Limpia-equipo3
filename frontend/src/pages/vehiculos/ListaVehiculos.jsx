@@ -30,7 +30,7 @@ export default function ListaVehiculos() {
     const espera = setTimeout(() => {
       const parametros = new URLSearchParams();
       if (buscar.trim()) parametros.set('buscar', buscar.trim());
-      if (estado) parametros.set('estado', estado);
+      if (estado) parametros.set('estadoOperativo', estado);
       if (incluirInactivos) parametros.set('incluirInactivos', 'true');
 
       setError('');
