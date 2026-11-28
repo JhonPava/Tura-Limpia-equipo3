@@ -136,7 +136,7 @@ cd backend
 npm test
 ```
 
-Cubren: health check, login correcto, credenciales incorrectas, validación de campos, usuario desactivado, acceso sin token, token alterado, usuario sin rol de administrador, acceso al dashboard y cierre de sesión.
+Cubren: health check, autenticación y permisos, dashboard, gestión de conductores y vehículos (validaciones, duplicados, búsqueda, edición y desactivación).
 
 ---
 
@@ -209,6 +209,22 @@ El frontend también protege las páginas (`RutaProtegida`), pero quien decide d
 | POST | `/api/auth/logout` | Autenticado | Cierra la sesión actual |
 | GET | `/api/auth/me` | Autenticado | Datos del usuario de la sesión |
 | GET | `/api/dashboard` | Solo ADMIN | Usuario y módulos del panel |
+
+## Endpoints de vehículos (backend)
+
+Todos los endpoints de vehículos requieren una sesión activa de administrador.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/vehiculos` | Lista vehículos activos; admite `buscar`, `estadoOperativo` e `incluirInactivos=true` |
+| POST | `/api/vehiculos` | Registra un vehículo; valida placa y número interno únicos |
+| GET | `/api/vehiculos/:id` | Consulta un vehículo |
+| PUT | `/api/vehiculos/:id` | Edita datos y estado operativo |
+| PATCH | `/api/vehiculos/:id/desactivar` | Desactiva sin borrar el registro |
+
+Los estados operativos válidos son `DISPONIBLE`, `EN_SERVICIO`, `MANTENIMIENTO` y
+`FUERA_SERVICIO`. La respuesta usa nombres de campo en camelCase, por ejemplo
+`numInterno`, `capacidadTon` y `estadoOperativo`.
 
 ## Backend implementado para la entrega 1
 

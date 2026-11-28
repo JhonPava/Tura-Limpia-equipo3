@@ -22,6 +22,7 @@ test('rechaza credenciales incorrectas', async () => {
 
   assert.equal(response.status, 401);
   assert.equal(response.body.error.codigo, 'CREDENCIALES_INVALIDAS');
+  assert.equal(response.body.error.mensaje, 'Correo o contraseña incorrectos.');
 });
 
 test('rechaza al operador sin permisos de administrador', async () => {
@@ -31,6 +32,7 @@ test('rechaza al operador sin permisos de administrador', async () => {
 
   assert.equal(response.status, 403);
   assert.equal(response.body.error.codigo, 'SIN_PERMISOS');
+  assert.equal(response.body.error.mensaje, 'Esta cuenta no tiene permisos de administrador.');
 });
 
 test('rechaza una cuenta inactiva', async () => {
