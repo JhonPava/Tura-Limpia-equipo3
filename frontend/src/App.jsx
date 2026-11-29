@@ -9,6 +9,7 @@ import FormularioVehiculo from './pages/vehiculos/FormularioVehiculo.jsx';
 import DetalleVehiculo from './pages/vehiculos/DetalleVehiculo.jsx';
 import ListaConductores from './pages/conductores/ListaConductores.jsx';
 import FormularioConductor from './pages/conductores/FormularioConductor.jsx';
+import DetalleConductor from './pages/conductores/DetalleConductor.jsx';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/vehiculos/:id/editar" element={<FormularioVehiculo />} />
           <Route path="/conductores" element={<ListaConductores />} />
           <Route path="/conductores/nuevo" element={<FormularioConductor />} />
+          <Route path="/conductores/:id" element={<DetalleConductor />} />
           <Route path="/conductores/:id/editar" element={<FormularioConductor />} />
           <Route path="/rutas" element={<ModuloPendiente clave="rutas" nombre="Rutas" />} />
           <Route path="/programacion" element={<ModuloPendiente clave="programacion" nombre="Programación" />} />
