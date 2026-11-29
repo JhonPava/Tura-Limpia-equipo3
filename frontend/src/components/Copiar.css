@@ -1,0 +1,9 @@
+/* Botón para copiar (Copiar.jsx). */
+
+.boton-copiar {
+  margin-left: 8px; padding: 2px 8px; border: 1px solid var(--borde); border-radius: 6px;
+  background: #fff; color: var(--texto-suave); font: 600 11px/1.6 inherit; cursor: pointer;
+  vertical-align: middle; transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.boton-copiar:hover { color: var(--verde); border-color: var(--verde); }
+.boton-copiar-hecho { color: #067647; border-color: #abefc6; background: #ecfdf3; }

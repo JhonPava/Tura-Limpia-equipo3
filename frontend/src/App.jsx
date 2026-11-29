@@ -2,11 +2,14 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import RutaProtegida from './auth/RutaProtegida.jsx';
 import Panel from './components/Panel.jsx';
 import Login from './pages/Login.jsx';
-import Dashboard from './pages/Dashboard.jsx';
+import Dashboard from './pages/dashboard/Dashboard.jsx';
 import ModuloPendiente from './pages/ModuloPendiente.jsx';
 import ListaVehiculos from './pages/vehiculos/ListaVehiculos.jsx';
 import FormularioVehiculo from './pages/vehiculos/FormularioVehiculo.jsx';
 import DetalleVehiculo from './pages/vehiculos/DetalleVehiculo.jsx';
+import ListaConductores from './pages/conductores/ListaConductores.jsx';
+import FormularioConductor from './pages/conductores/FormularioConductor.jsx';
+import DetalleConductor from './pages/conductores/DetalleConductor.jsx';
 
 export default function App() {
   return (
@@ -21,7 +24,10 @@ export default function App() {
           <Route path="/vehiculos/nuevo" element={<FormularioVehiculo />} />
           <Route path="/vehiculos/:id" element={<DetalleVehiculo />} />
           <Route path="/vehiculos/:id/editar" element={<FormularioVehiculo />} />
-          <Route path="/conductores" element={<ModuloPendiente clave="conductores" nombre="Conductores" />} />
+          <Route path="/conductores" element={<ListaConductores />} />
+          <Route path="/conductores/nuevo" element={<FormularioConductor />} />
+          <Route path="/conductores/:id" element={<DetalleConductor />} />
+          <Route path="/conductores/:id/editar" element={<FormularioConductor />} />
           <Route path="/rutas" element={<ModuloPendiente clave="rutas" nombre="Rutas" />} />
           <Route path="/programacion" element={<ModuloPendiente clave="programacion" nombre="Programación" />} />
         </Route>

@@ -1,0 +1,28 @@
+/* Ventana de confirmación (Confirmar.jsx). */
+
+.confirmar {
+  width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(16, 32, 30, 0.25); color: var(--texto);
+}
+.confirmar[open] { animation: confirmar-entrar 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.confirmar::backdrop { background: rgba(16, 32, 30, 0.45); backdrop-filter: blur(2px); }
+.confirmar[open]::backdrop { animation: confirmar-fondo 0.22s ease; }
+
+.confirmar-contenido { padding: 24px 24px 20px; }
+.confirmar-contenido h2 { font-size: 19px; margin-bottom: 10px; }
+.confirmar-contenido p { margin: 0 0 8px; color: var(--texto-suave); font-size: 14px; line-height: 1.55; }
+.confirmar-acciones {
+  display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px;
+  background: #f8faf9; border-top: 1px solid var(--borde);
+}
+
+@keyframes confirmar-entrar { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+@keyframes confirmar-fondo { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .confirmar[open], .confirmar[open]::backdrop { animation: none; }
+}
+
+/* Botón rojo para acciones que no se deshacen fácilmente (así no depende de otra hoja de estilos). */
+.confirmar .boton-peligro { background: var(--rojo); }
+.confirmar .boton-peligro:hover { background: #912018; }

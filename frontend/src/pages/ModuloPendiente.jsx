@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MODULOS_INFO } from './Dashboard.jsx';
+import { MODULOS_INFO } from './dashboard/modulosInfo.jsx';
 
 // Pantalla temporal de cada módulo: el dashboard ya da acceso a los cuatro,
 // y cada uno se construye en su entrega.
