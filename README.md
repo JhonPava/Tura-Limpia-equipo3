@@ -6,16 +6,19 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 
 ---
 
-## Entrega 1 · Acceso administrativo
+## Entrega 2 · Vehículos, conductores y dashboard
 
 | | |
 |---|---|
 | **Equipo** | EMPRESA 3 |
 | **Repositorio** | https://github.com/JhonPava/Tura-Limpia-equipo3 |
-| **Release semana-1** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-1 |
-| **Evidencia de funcionamiento** | [Capturas de la entrega 1 (release `semana-1`)](https://github.com/JhonPava/Tura-Limpia-equipo3/tree/semana-1/Evidencias) |
-| **Instrucciones de verificación** | [Verificar el acceso administrativo](#instrucciones-para-verificar-el-acceso-administrativo) |
-| **Documentación** | [Diagrama entidad-relación (MER)](Documentacion/MER.jpeg) · [Requerimientos funcionales](Documentacion/Requerimientos-Funcionales-Tura-Limpia.docx) |
+| **Release semana-2** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-2 |
+| **Evidencia de funcionamiento** | [Capturas de la entrega 2](#evidencia-de-la-entrega-2) |
+| **Correcciones de la entrega 1** | [Listado de correcciones](#correcciones-de-la-entrega-1) |
+| **Instrucciones de verificación** | [Verificar la entrega 2](#instrucciones-para-verificar-la-entrega-2) |
+| **Documentación de la API** | [`docs/API.md`](docs/API.md) · [ejemplos para probarla](docs/ejemplos-api.http) |
+
+**Qué incluye:** registrar, listar, consultar, editar y desactivar vehículos y conductores; placa, documento y licencia no repetidos; estado operativo de los vehículos (disponible, en servicio, mantenimiento, fuera de servicio); categoría, vencimiento de la licencia y estado de los conductores; y un dashboard con indicadores calculados en la base de datos (total de vehículos, disponibles y en mantenimiento; total de conductores y activos).
 
 ## Correcciones de la entrega 1
 
@@ -31,7 +34,19 @@ Observaciones de la primera revisión y lo que se hizo para atenderlas.
 
 - **Las migraciones funcionan en una base limpia.** Los cambios de base de datos de la entrega 2 van en una migración nueva (`20261125000006_vehiculos_y_licencias.js`) y no se modificaron las de la entrega 1. Se comprobó con `npm run db:reset` y deshaciendo y volviendo a aplicar todas las migraciones ([PR #18](https://github.com/JhonPava/Tura-Limpia-equipo3/pull/18)).
 - **El login sigue funcionando y las rutas administrativas están protegidas.** Sin sesión, `/api/dashboard`, `/api/vehiculos` y `/api/conductores` responden 401; un usuario que no es administrador recibe 403. Lo comprueban las pruebas automáticas (`npm test`).
-  
+
+---
+
+## Entrega 1 · Acceso administrativo
+
+| | |
+|---|---|
+| **Equipo** | EMPRESA 3 |
+| **Repositorio** | https://github.com/JhonPava/Tura-Limpia-equipo3 |
+| **Release semana-1** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-1 |
+| **Evidencia de funcionamiento** | [Capturas de la entrega 1 (release `semana-1`)](https://github.com/JhonPava/Tura-Limpia-equipo3/tree/semana-1/Evidencias) |
+| **Instrucciones de verificación** | [Verificar el acceso administrativo](#instrucciones-para-verificar-el-acceso-administrativo) |
+| **Documentación** | [Diagrama entidad-relación (MER)](Documentacion/MER.jpeg) · [Requerimientos funcionales](Documentacion/Requerimientos-Funcionales-Tura-Limpia.docx) |
 
 ---
 
@@ -70,13 +85,17 @@ Tura-Limpia-equipo3/
 │   ├── db/seeds/           # Datos mínimos de prueba
 │   ├── scripts/            # create-admin.js (administrador inicial)
 │   ├── src/
-│   │   ├── routes/         # Qué URL atiende cada endpoint
-│   │   ├── controllers/    # Lógica de cada endpoint
+│   │   ├── routes/         # Qué URL atiende cada endpoint (auth, dashboard, vehículos, conductores)
+│   │   ├── controllers/    # Lógica y validaciones de cada endpoint
 │   │   └── middleware/     # Autenticación, permisos y errores
 │   ├── test/               # Pruebas de los endpoints
 │   └── knexfile.js
 ├── frontend/
-│   └── src/                # React: login, dashboard, rutas protegidas
+│   └── src/
+│       ├── pages/          # Login, dashboard, vehículos y conductores
+│       └── components/     # Piezas comunes (formularios, panel, confirmación)
+├── docs/                   # Documentación de la API y ejemplos para probarla
+├── Documentacion/          # MER y requerimientos funcionales
 ├── Evidencias/             # Capturas del funcionamiento
 └── docker-compose.yml      # PostgreSQL local (opcional)
 ```
@@ -203,6 +222,20 @@ curl -s http://localhost:4000/api/dashboard -H "Authorization: Bearer TOKEN_AQUI
 # Cerrar sesión -> después, el mismo token responde 401
 curl -s -X POST http://localhost:4000/api/auth/logout -H "Authorization: Bearer TOKEN_AQUI"
 ```
+
+---
+
+## Instrucciones para verificar la entrega 2
+
+Con el backend y el frontend encendidos y los datos de prueba cargados (`npm run db:reset`), inicia sesión como `admin@turalimpia.co` / `Admin123*`:
+
+1. **Dashboard:** muestra 6 vehículos (2 disponibles, 2 en mantenimiento) y 4 conductores (2 activos). Los números salen de la base de datos.
+2. **Vehículos → Registrar vehículo:** envía el formulario vacío y aparece un mensaje debajo de cada campo. Registra uno con la placa `TLP101` (o `tlp-101`) y aparece "Ya existe un vehículo con esa placa.". Con una placa nueva se registra.
+3. Desde el detalle del vehículo, **edita** su estado operativo y luego **desactívalo**: deja de salir en la lista (salvo con "Ver desactivados") y en el dashboard.
+4. **Conductores → Registrar conductor:** el documento `1100000002` y la licencia `C2-1100000002` ya existen y se rechazan. Con datos nuevos se registra con su categoría y vencimiento de licencia.
+5. **Edita** el estado del conductor (activo o suspendido) y **desactívalo**: pasa a la pestaña "Desactivados".
+6. Vuelve al **dashboard**: los indicadores cambiaron con lo que registraste y desactivaste.
+7. **Backend:** `npm test` ejecuta las pruebas de autenticación, dashboard, vehículos y conductores. Para probar cada endpoint a mano: [`docs/ejemplos-api.http`](docs/ejemplos-api.http).
 
 ---
 
@@ -334,6 +367,38 @@ Capturas del sistema funcionando. Las capturas de la entrega 1 están en el rele
 |---|---|
 | **1. Antes**: 3 vehículos en la flota, 1 disponible y 1 en mantenimiento. | ![Dashboard antes](Evidencias/dashboard-antes.png) |
 | **2. Después de registrar el vehículo TLP105 (disponible)**: 4 vehículos y 2 disponibles. | ![Dashboard después de registrar](Evidencias/-dashboard-despues.png) |
+
+### Conductores
+
+| | |
+|---|---|
+| **1. Lista de conductores** con pestañas por estado y búsqueda. | ![Lista de conductores](Evidencias/01-lista-conductores.png) |
+| **2. Errores del formulario**: al enviarlo vacío, cada campo muestra su mensaje. | ![Errores del formulario](Evidencias/02-errores-formulario-conductores.png) |
+| **3. Documento repetido.** | ![Documento repetido](Evidencias/03-documento-repetido-conductores.png) |
+| **4. Número de licencia repetido** (también si se escribe en minúsculas). | ![Licencia repetida](Evidencias/04-licencia-repetida-conductores.png) |
+| **5. Conductor registrado** con categoría y vencimiento de la licencia. | ![Conductor registrado](Evidencias/05-registrado-conductores.png) |
+| **6. Editar**: cambio de estado a suspendido. | ![Editar estado](Evidencias/06-editar-estado-conductores.png) |
+| **7. Conductor suspendido.** | ![Conductor suspendido](Evidencias/07-suspendido-conductores.png) |
+| **8. Desactivar** pide confirmación. | ![Confirmar desactivar](Evidencias/08-confirmar-desactivar-conductores.png) |
+| **9. Conductor desactivado**: no se borra, pasa a estado inactivo. | ![Conductor desactivado](Evidencias/09-desactivado-conductores.png) |
+| **10. Pestaña de desactivados.** | ![Pestaña desactivados](Evidencias/10-pestana-desactivados-conductores.png) |
+| **11. Pestaña de activos.** | ![Pestaña activos](Evidencias/11-pestana-activos-conductores.png) |
+| **12. Dashboard** con el total de conductores y los activos. | ![Dashboard de conductores](Evidencias/12-dashboard-conductores.png) |
+
+### Login y rutas protegidas
+
+| | |
+|---|---|
+| **1. Un usuario que no es administrador no puede entrar.** | ![Usuario sin permisos](Evidencias/01-acceso-login-usuario-sin-permisos.png) |
+| **2. El administrador entra al panel.** | ![Login del administrador](Evidencias/02-acceso-login-administrador.png) |
+| **3. Sin sesión (o con un token falso) las rutas del panel responden 401.** | ![Rutas protegidas](Evidencias/03-acceso-rutas-protegidas-sin-sesion.png) |
+
+### Base de datos y pruebas automáticas
+
+| | |
+|---|---|
+| **1. Las 6 migraciones funcionan en una base de datos nueva y vacía.** | ![Migraciones en base limpia](Evidencias/01-BD-migraciones-base-limpia.png) |
+| **2. Las 21 pruebas automáticas del backend pasan** (`npm test`). | ![Pruebas automáticas](Evidencias/02-BD-pruebas-automaticas.png) |
 
 ## Evidencia de funcionamiento
 
