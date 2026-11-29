@@ -14,6 +14,7 @@
 /* Tabla */
 .tabla-contenedor {
   background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); overflow-x: auto;
+  position: relative; /* así el texto .solo-lector queda dentro de la tabla y no ensancha la página en el celular */
 }
 .tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tabla th {
