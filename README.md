@@ -15,7 +15,23 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 | **Release semana-1** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-1 |
 | **Evidencia de funcionamiento** | [Capturas en `Evidencias/`](#evidencia-de-funcionamiento) |
 | **Instrucciones de verificación** | [Verificar el acceso administrativo](#instrucciones-para-verificar-el-acceso-administrativo) |
-| **Documentación** | [Diagrama entidad-relación (MER)](Documentacion/MER.jpeg) · [Requerimientos funcionales](Documentacion/Tura%20Limpia%20Requerimientos%20Funcionalesy%20documentacion%20.docx) |
+| **Documentación** | [Diagrama entidad-relación (MER)](Documentacion/MER.jpeg) · [Requerimientos funcionales](Documentacion/Requerimientos-Funcionales-Tura-Limpia.docx) |
+
+## Correcciones de la entrega 1
+
+Observaciones de la primera revisión y lo que se hizo para atenderlas.
+
+| # | Observación | Corrección | Dónde verlo |
+|---|---|---|---|
+| 1 | Los commits estaban muy concentrados en un integrante. | En la entrega 2 cada integrante sube su aporte desde su propia cuenta, en su propia rama y con Pull Request, para que los aportes individuales se identifiquen en GitHub. | [Pull Requests cerrados](https://github.com/JhonPava/Tura-Limpia-equipo3/pulls?q=is%3Apr+is%3Aclosed) · [Contributors](https://github.com/JhonPava/Tura-Limpia-equipo3/graphs/contributors) |
+| 2 | Si al login le faltaba el correo o la contraseña, la API respondía `Required` (en inglés). | Ahora responde "Ingresa tu correo y tu contraseña." tanto si el campo no llega como si llega vacío. Se agregó una prueba automática. | [PR #23](https://github.com/JhonPava/Tura-Limpia-equipo3/pull/23) |
+| 3 | El documento de requerimientos tenía un nombre con errores ("Funcionalesy" y un espacio antes de `.docx`), y los espacios hacían el enlace largo y fácil de romper. | Se renombró a `Requerimientos-Funcionales-Tura-Limpia.docx` y se actualizó el enlace del README. | [Documento](Documentacion/Requerimientos-Funcionales-Tura-Limpia.docx) |
+
+### Verificaciones que se mantienen
+
+- **Las migraciones funcionan en una base limpia.** Los cambios de base de datos de la entrega 2 van en una migración nueva (`20261125000006_vehiculos_y_licencias.js`) y no se modificaron las de la entrega 1. Se comprobó con `npm run db:reset` y deshaciendo y volviendo a aplicar todas las migraciones ([PR #18](https://github.com/JhonPava/Tura-Limpia-equipo3/pull/18)).
+- **El login sigue funcionando y las rutas administrativas están protegidas.** Sin sesión, `/api/dashboard`, `/api/vehiculos` y `/api/conductores` responden 401; un usuario que no es administrador recibe 403. Lo comprueban las pruebas automáticas (`npm test`).
+  
 
 ---
 
