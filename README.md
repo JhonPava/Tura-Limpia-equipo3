@@ -313,6 +313,28 @@ Los archivos `.env` **no se suben a GitHub** (están en `.gitignore`). En la nub
 
 ---
 
+## Evidencia de la entrega 2
+
+Capturas del sistema funcionando. Las capturas de la entrega 1 están en el release `semana-1` (ver [Evidencia de funcionamiento](#evidencia-de-funcionamiento)).
+
+### Vehículos
+
+| | |
+|---|---|
+| **1. Lista de vehículos** con su estado operativo, búsqueda y filtros. | ![Lista de vehículos](Evidencias/lista%20de%20vehiculos.jpeg) |
+| **2. Errores del formulario**: al enviarlo vacío, cada campo muestra su mensaje. | ![Errores del formulario](Evidencias/errores-formulario.png) |
+| **3. Placa repetida**: no se puede registrar otro vehículo con la placa TLP105. | ![Placa repetida](Evidencias/placa-duplicada.png) |
+| **4. Vehículo TLP105 registrado** y consultado en su detalle. | ![Vehículo registrado](Evidencias/vehiculo-registrado.png) |
+| **5. Editar**: se cambió la capacidad de 9 a 10 toneladas. | ![Vehículo editado](Evidencias/edicion-guardada.png) |
+| **6. Desactivar**: el vehículo no se borra, queda marcado como desactivado. | ![Vehículo desactivado](Evidencias/vehiculo-desactivado.png) |
+
+### Dashboard: los indicadores cambian con los datos
+
+| | |
+|---|---|
+| **1. Antes**: 3 vehículos en la flota, 1 disponible y 1 en mantenimiento. | ![Dashboard antes](Evidencias/dashboard-antes.png) |
+| **2. Después de registrar el vehículo TLP105 (disponible)**: 4 vehículos y 2 disponibles. | ![Dashboard después de registrar](Evidencias/-dashboard-despues.png) |
+
 ## Evidencia de funcionamiento
 
 Las capturas de la entrega 1 (inicio de sesión, credenciales incorrectas, usuario sin permisos, dashboard, acceso a un módulo y cierre de sesión) quedaron guardadas en el release `semana-1`: [ver las capturas de la entrega 1](https://github.com/JhonPava/Tura-Limpia-equipo3/tree/semana-1/Evidencias).
