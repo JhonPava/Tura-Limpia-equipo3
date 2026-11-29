@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import RutaProtegida from './auth/RutaProtegida.jsx';
 import Panel from './components/Panel.jsx';
 import Login from './pages/Login.jsx';
-import Dashboard from './pages/Dashboard.jsx';
+import Dashboard from './pages/dashboard/Dashboard.jsx';
 import ModuloPendiente from './pages/ModuloPendiente.jsx';
 import ListaVehiculos from './pages/vehiculos/ListaVehiculos.jsx';
 import FormularioVehiculo from './pages/vehiculos/FormularioVehiculo.jsx';
