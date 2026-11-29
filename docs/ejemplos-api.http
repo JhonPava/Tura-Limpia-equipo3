@@ -1,0 +1,230 @@
+# Ejemplos de la API de Tura Limpia (entrega 2)
+#
+# Cómo usarlo:
+# 1. Instala en VS Code la extensión "REST Client" (de Huachao Mao).
+# 2. Enciende el backend (en la carpeta backend: npm run dev) con los datos de prueba (npm run db:reset).
+# 3. Abre este archivo y haz clic en "Send Request" encima de cada petición.
+# 4. Ejecuta primero "Iniciar sesión": el token se guarda solo y lo usan las demás peticiones.
+#
+# Documentación completa: API.md
+
+@base = http://localhost:4000
+@token = {{login.response.body.token}}
+
+### Salud del servicio (público)
+GET {{base}}/api/health
+
+### Iniciar sesión como administrador
+# @name login
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@turalimpia.co",
+  "password": "Admin123*"
+}
+
+### Login sin contraseña -> 400 "Ingresa tu correo y tu contraseña."
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@turalimpia.co"
+}
+
+### Login de un usuario que no es administrador -> 403 SIN_PERMISOS
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "operador@turalimpia.co",
+  "password": "Operador123*"
+}
+
+### Usuario de la sesión
+GET {{base}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Ruta protegida sin token -> 401 NO_AUTENTICADO
+GET {{base}}/api/vehiculos
+
+
+########## DASHBOARD ##########
+
+### Indicadores: vehículos (total, disponibles, mantenimiento) y conductores (total, activos)
+GET {{base}}/api/dashboard
+Authorization: Bearer {{token}}
+
+
+########## VEHÍCULOS ##########
+
+### Listar vehículos activos
+GET {{base}}/api/vehiculos
+Authorization: Bearer {{token}}
+
+### Listar con filtros: en mantenimiento y que coincidan con "bobcat"
+GET {{base}}/api/vehiculos?estadoOperativo=MANTENIMIENTO&buscar=bobcat
+Authorization: Bearer {{token}}
+
+### Listar incluyendo los desactivados
+GET {{base}}/api/vehiculos?incluirInactivos=true
+Authorization: Bearer {{token}}
+
+### Registrar un vehículo (la placa "kwt-450" se guarda como KWT450)
+# @name nuevoVehiculo
+POST {{base}}/api/vehiculos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "placa": "kwt-450",
+  "numInterno": "V-70",
+  "tipo": "VOLQUETA",
+  "marca": "Kenworth",
+  "modelo": "T370 2024",
+  "capacidadTon": 14,
+  "fechaAdquisicion": "2024-08-12"
+}
+
+### Consultar el vehículo recién registrado
+GET {{base}}/api/vehiculos/{{nuevoVehiculo.response.body.vehiculo.idVehiculo}}
+Authorization: Bearer {{token}}
+
+### Editar el vehículo: pasarlo a mantenimiento (se envían todos los campos)
+PUT {{base}}/api/vehiculos/{{nuevoVehiculo.response.body.vehiculo.idVehiculo}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "placa": "KWT450",
+  "numInterno": "V-70",
+  "tipo": "VOLQUETA",
+  "marca": "Kenworth",
+  "modelo": "T370 2024",
+  "capacidadTon": 14,
+  "fechaAdquisicion": "2024-08-12",
+  "estadoOperativo": "MANTENIMIENTO"
+}
+
+### Desactivar el vehículo
+PATCH {{base}}/api/vehiculos/{{nuevoVehiculo.response.body.vehiculo.idVehiculo}}/desactivar
+Authorization: Bearer {{token}}
+
+### Error: placa repetida (TLP101 ya existe; también con "tlp-101") -> 409 VEHICULO_DUPLICADO
+POST {{base}}/api/vehiculos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "placa": "tlp-101",
+  "numInterno": "V-71",
+  "tipo": "VOLQUETA",
+  "marca": "Kenworth",
+  "modelo": "T370",
+  "capacidadTon": 14
+}
+
+### Error: formulario vacío -> 400 con un mensaje por campo
+POST {{base}}/api/vehiculos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### Error: vehículo que no existe -> 404 VEHICULO_NO_ENCONTRADO
+GET {{base}}/api/vehiculos/9999
+Authorization: Bearer {{token}}
+
+
+########## CONDUCTORES ##########
+
+### Listar conductores (sin los desactivados)
+GET {{base}}/api/conductores
+Authorization: Bearer {{token}}
+
+### Buscar por nombre, documento o licencia
+GET {{base}}/api/conductores?buscar=caicedo
+Authorization: Bearer {{token}}
+
+### Filtrar por estado
+GET {{base}}/api/conductores?estado=SUSPENDIDO
+Authorization: Bearer {{token}}
+
+### Registrar un conductor
+# @name nuevoConductor
+POST {{base}}/api/conductores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombres": "Rosa",
+  "apellidos": "Valencia",
+  "documento": "1199999901",
+  "correo": "rosa.valencia@turalimpia.co",
+  "telefono": "3151234567",
+  "numLicencia": "C2-9990001",
+  "categoriaLicencia": "C2",
+  "vencimientoLicencia": "2029-05-31"
+}
+
+### Consultar el conductor recién registrado
+GET {{base}}/api/conductores/{{nuevoConductor.response.body.conductor.idConductor}}
+Authorization: Bearer {{token}}
+
+### Editar el conductor: suspenderlo (se envían todos los campos y el estado)
+PUT {{base}}/api/conductores/{{nuevoConductor.response.body.conductor.idConductor}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombres": "Rosa",
+  "apellidos": "Valencia",
+  "documento": "1199999901",
+  "correo": "rosa.valencia@turalimpia.co",
+  "telefono": "3151234567",
+  "numLicencia": "C2-9990001",
+  "categoriaLicencia": "C2",
+  "vencimientoLicencia": "2029-05-31",
+  "estado": "SUSPENDIDO"
+}
+
+### Desactivar el conductor
+PATCH {{base}}/api/conductores/{{nuevoConductor.response.body.conductor.idConductor}}/desactivar
+Authorization: Bearer {{token}}
+
+### Error: documento repetido (1100000002 ya existe) -> 409 CONDUCTOR_DUPLICADO
+POST {{base}}/api/conductores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombres": "Pedro",
+  "apellidos": "Prueba",
+  "documento": "1100000002",
+  "correo": "pedro.prueba@turalimpia.co",
+  "numLicencia": "B1-5550001",
+  "categoriaLicencia": "B1",
+  "vencimientoLicencia": "2028-01-31"
+}
+
+### Error: categoría de licencia inválida -> 400
+POST {{base}}/api/conductores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombres": "Pedro",
+  "apellidos": "Prueba",
+  "documento": "1199999909",
+  "correo": "pedro.prueba@turalimpia.co",
+  "numLicencia": "Z9-5550001",
+  "categoriaLicencia": "Z9",
+  "vencimientoLicencia": "2028-01-31"
+}
+
+
+########## CERRAR SESIÓN ##########
+
+### Cerrar sesión (después, el mismo token responde 401)
+POST {{base}}/api/auth/logout
+Authorization: Bearer {{token}}

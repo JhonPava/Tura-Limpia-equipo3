@@ -226,6 +226,26 @@ Los estados operativos válidos son `DISPONIBLE`, `EN_SERVICIO`, `MANTENIMIENTO`
 `FUERA_SERVICIO`. La respuesta usa nombres de campo en camelCase, por ejemplo
 `numInterno`, `capacidadTon` y `estadoOperativo`.
 
+
+
+## Endpoints de conductores (backend)
+
+Todos los endpoints de conductores requieren una sesión activa de administrador.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/conductores` | Lista conductores (sin los desactivados); admite `buscar`, `estado` e `incluirInactivos=true` |
+| POST | `/api/conductores` | Registra un conductor; valida documento, número de licencia y correo únicos |
+| GET | `/api/conductores/:id` | Consulta un conductor |
+| PUT | `/api/conductores/:id` | Edita datos, licencia y estado (`ACTIVO` o `SUSPENDIDO`) |
+| PATCH | `/api/conductores/:id/desactivar` | Desactiva sin borrar el registro (estado `INACTIVO`) |
+
+Las categorías de licencia válidas son `A1`, `A2`, `B1`, `B2`, `B3`, `C1`, `C2` y `C3`.
+
+**Documentación completa de la API**, con los campos, las reglas de validación, ejemplos de respuesta y todos los códigos de error: [`docs/API.md`](docs/API.md). Para probar los endpoints desde VS Code con la extensión REST Client: [`docs/ejemplos-api.http`](docs/ejemplos-api.http).
+
+
+
 ## Backend implementado para la entrega 1
 
 La API de la entrega 1 está implementada con Express y utiliza PostgreSQL mediante Knex.
