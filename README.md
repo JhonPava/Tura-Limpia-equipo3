@@ -13,7 +13,7 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 | **Equipo** | EMPRESA 3 |
 | **Repositorio** | https://github.com/JhonPava/Tura-Limpia-equipo3 |
 | **Release semana-1** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-1 |
-| **Evidencia de funcionamiento** | [Capturas en `Evidencias/`](#evidencia-de-funcionamiento) |
+| **Evidencia de funcionamiento** | [Capturas de la entrega 1 (release `semana-1`)](https://github.com/JhonPava/Tura-Limpia-equipo3/tree/semana-1/Evidencias) |
 | **Instrucciones de verificación** | [Verificar el acceso administrativo](#instrucciones-para-verificar-el-acceso-administrativo) |
 | **Documentación** | [Diagrama entidad-relación (MER)](Documentacion/MER.jpeg) · [Requerimientos funcionales](Documentacion/Requerimientos-Funcionales-Tura-Limpia.docx) |
 
@@ -315,53 +315,9 @@ Los archivos `.env` **no se suben a GitHub** (están en `.gitignore`). En la nub
 
 ## Evidencia de funcionamiento
 
-Capturas del sistema funcionando, guardadas en la carpeta [`Evidencias/`](Evidencias). Corresponden al código del release `semana-1`.
+Las capturas de la entrega 1 (inicio de sesión, credenciales incorrectas, usuario sin permisos, dashboard, acceso a un módulo y cierre de sesión) quedaron guardadas en el release `semana-1`: [ver las capturas de la entrega 1](https://github.com/JhonPava/Tura-Limpia-equipo3/tree/semana-1/Evidencias).
 
-| # | Qué se ve | Punto de la lista de chequeo que demuestra |
-|---|---|---|
-| 1 | [Inicio de sesión](Evidencias/Evidencia_Login.jpeg) | El administrador puede iniciar sesión. |
-| 2 | [Credenciales incorrectas](Evidencias/Evidencia%200.jpeg) | Las credenciales incorrectas producen un mensaje comprensible. |
-| 3 | [Usuario sin permisos](Evidencias/Evidencia_Usuario_sin_permiso.jpeg) | El sistema valida los permisos de administrador. |
-| 4 | [Dashboard del administrador](Evidencias/Evidencia%201.jpeg) | El administrador autenticado abre el dashboard con los 4 accesos. |
-| 5 | [Acceso a un módulo](Evidencias/Evidencia_modulo_vehiculos.jpeg) | Solo un administrador autenticado entra al panel. |
-| 6 | [Cierre de sesión](Evidencias/Evidencia%202.jpeg) | El administrador puede cerrar sesión. |
-
-### 1. Inicio de sesión
-
-Pantalla de login del administrador.
-
-<img src="Evidencias/Evidencia_Login.jpeg" alt="1. Inicio de sesión" width="420">
-
-### 2. Credenciales incorrectas
-
-Con una contraseña equivocada aparece *"Correo o contraseña incorrectos."*
-
-<img src="Evidencias/Evidencia%200.jpeg" alt="2. Credenciales incorrectas" width="420">
-
-### 3. Usuario sin permisos
-
-El usuario `operador@turalimpia.co` recibe *"Esta cuenta no tiene permisos de administrador."*
-
-<img src="Evidencias/Evidencia_Usuario_sin_permiso.jpeg" alt="3. Usuario sin permisos" width="420">
-
-### 4. Dashboard del administrador
-
-Panel con acceso a Vehículos, Conductores, Rutas y Programación.
-
-<img src="Evidencias/Evidencia%201.jpeg" alt="4. Dashboard del administrador" width="420">
-
-### 5. Acceso a un módulo
-
-Entrada al módulo Vehículos, protegida para administradores con sesión.
-
-<img src="Evidencias/Evidencia_modulo_vehiculos.jpeg" alt="5. Acceso a un módulo" width="420">
-
-### 6. Cierre de sesión
-
-Al cerrar sesión aparece *"Cerraste sesión correctamente."*
-
-<img src="Evidencias/Evidencia%202.jpeg" alt="6. Cierre de sesión" width="420">
-
+Las capturas de la entrega 2 están en [Evidencia de la entrega 2](#evidencia-de-la-entrega-2).
 
 ---
 
