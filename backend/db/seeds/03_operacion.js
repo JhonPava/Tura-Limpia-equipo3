@@ -22,7 +22,11 @@ exports.seed = async (knex) => {
   }
 
   const barrios = {};
-  for (const nombre_barrio of ['Centro', 'Puertos', 'Playita', 'Palo Seco', 'Marina', 'Oriente']) {
+  for (const nombre_barrio of [
+    'Centro', 'Puertos', 'Playita', 'Palo Seco', 'Marina', 'Oriente',
+    // Entrega 3: más barrios de Buenaventura para el módulo de barrios y las rutas
+    'Pueblo Nuevo', 'Bellavista', 'La Independencia', 'Juan XXIII', 'El Firme', 'Lleras', 'San Luis', 'Bolívar',
+  ]) {
     const existente = await knex('barrio').where({ nombre_barrio }).first('id_barrio');
     const [fila] = existente
       ? [existente]
