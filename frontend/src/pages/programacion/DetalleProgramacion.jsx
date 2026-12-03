@@ -178,7 +178,7 @@ export default function DetalleProgramacion() {
           onCancelar={() => setPreguntando('')}
         >
           {accion ? <p>{accion.texto}</p> : (
-            <ul>{conflictos.map((c) => <li key={`${c.idProgramacion}-${c.recurso}`}>{c.mensaje}</li>)}</ul>
+            <ul>{conflictos.map((c) => <li key={c.idProgramacion}>{c.mensaje}</li>)}</ul>
           )}
         </Confirmar>
       )}

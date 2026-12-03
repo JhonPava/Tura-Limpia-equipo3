@@ -175,7 +175,7 @@ export default function FormularioProgramacion() {
               <strong>⚠ Hay {conflictos.length === 1 ? 'un conflicto' : `${conflictos.length} conflictos`} con otras programaciones</strong>
               <ul>
                 {conflictos.map((c) => (
-                  <li key={`${c.idProgramacion}-${c.recurso}`}>
+                  <li key={c.idProgramacion}>
                     {c.mensaje}{' '}
                     <Link to={`/programacion/${c.idProgramacion}`} className="enlace" target="_blank">Ver</Link>
                   </li>
