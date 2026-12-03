@@ -16,6 +16,7 @@ import ListaBarrios from './pages/barrios/ListaBarrios.jsx';
 import FormularioBarrio from './pages/barrios/FormularioBarrio.jsx';
 import ListaProgramaciones from './pages/programacion/ListaProgramaciones.jsx';
 import FormularioProgramacion from './pages/programacion/FormularioProgramacion.jsx';
+import DetalleProgramacion from './pages/programacion/DetalleProgramacion.jsx';
 import ListaTurnos from './pages/turnos/ListaTurnos.jsx';
 import FormularioTurno from './pages/turnos/FormularioTurno.jsx';
 
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="/turnos/:id/editar" element={<FormularioTurno />} />
           <Route path="/programacion" element={<ListaProgramaciones />} />
           <Route path="/programacion/nueva" element={<FormularioProgramacion />} />
+          <Route path="/programacion/:id" element={<DetalleProgramacion />} />
           <Route path="/programacion/:id/editar" element={<FormularioProgramacion />} />
         </Route>
       </Route>

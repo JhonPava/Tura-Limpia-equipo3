@@ -102,6 +102,9 @@ export default function DetalleRuta() {
 
             <div className="detalle-acciones">
               <Link to={`/rutas/${ruta.idRuta}/editar`} className="boton">Editar</Link>
+              {ruta.estado === 'ACTIVA' && ruta.tieneTrazado && (
+                <Link to={`/programacion/nueva?ruta=${ruta.idRuta}`} className="boton boton-secundario">Programar esta ruta</Link>
+              )}
               {ruta.estado === 'ACTIVA' ? (
                 <button type="button" className="boton boton-peligro" onClick={() => setPreguntando(true)} disabled={cambiando}>
                   Suspender
