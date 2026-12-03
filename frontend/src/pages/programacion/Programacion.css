@@ -1,0 +1,52 @@
+/* Pantallas de turnos y programación. Usan también Vehiculos.css (tabla, filtros, detalle). */
+
+.estado-programacion-activa { background: #ecfdf3; color: #067647; }
+.estado-programacion-inactiva { background: #f2f4f7; color: #475467; }
+.estado-programacion-cancelada { background: var(--rojo-fondo); color: var(--rojo); }
+.estado-programacion-finalizada { background: #f2f4f7; color: #475467; }
+.estado-programacion-suspendida { background: #fffaeb; color: #b54708; }
+.estado-turno-activo { background: #ecfdf3; color: #067647; }
+
+.acciones-encabezado { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.filtros input[type='date'] { width: auto; flex: 0 0 170px; }
+.filtros-programacion select { flex: 1 1 170px; }
+
+.celda-principal { display: block; font-weight: 600; }
+.celda-secundaria { display: block; color: var(--texto-suave); font-size: 13px; margin-top: 2px; }
+.aviso-fila { color: #b54708; font-size: 13px; font-weight: 600; display: block; margin-top: 4px; }
+
+/* Días de servicio */
+.dias { display: flex; gap: 8px; flex-wrap: wrap; }
+.dias .dia {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 52px; padding: 9px 10px; margin: 0; border: 1px solid var(--borde); border-radius: 10px;
+  background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; user-select: none;
+}
+.dia input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.dia:has(input:checked) { background: var(--verde); border-color: var(--verde); color: #fff; }
+.dia:has(input:focus-visible) { outline: 2px solid #99f6e4; }
+.dias-rapidos { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.dias-rapidos button {
+  border: 0; background: none; color: var(--verde); font: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; padding: 2px 4px;
+}
+.dias-rapidos button:hover { text-decoration: underline; }
+.campo-con-error .dia { border-color: var(--rojo); }
+
+/* Advertencia de conflictos */
+.conflictos {
+  border: 1px solid #fedf89; background: #fffaeb; color: #93370d; border-radius: 10px;
+  padding: 14px 16px; margin-bottom: 16px; font-size: 14px;
+}
+.conflictos strong { display: block; margin-bottom: 6px; }
+.conflictos ul { margin: 0 0 12px; padding-left: 20px; }
+.conflictos li { margin-bottom: 4px; }
+.conflictos-acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+.conflictos .boton-advertencia { background: #b54708; }
+.conflictos .boton-advertencia:hover { background: #93370d; }
+
+.alerta-advertencia { background: #fffaeb; color: #93370d; border: 1px solid #fedf89; }
+.alerta-advertencia ul { margin: 6px 0 0; padding-left: 20px; }
+.enlace { color: var(--verde); font-weight: 600; }
+.enlace:hover { text-decoration: underline; }
