@@ -6,6 +6,6 @@ import { IconoCalendario, IconoConductor, IconoRuta, IconoVehiculo } from '../..
 export const MODULOS_INFO = {
   vehiculos: { Icono: IconoVehiculo, descripcion: 'Flota, estados operativos y disponibilidad.' },
   conductores: { Icono: IconoConductor, descripcion: 'Personal, licencias y estado.' },
-  rutas: { Icono: IconoRuta, entrega: 3, descripcion: 'Recorridos en el mapa, barrios y estado.' },
+  rutas: { Icono: IconoRuta, descripcion: 'Recorridos en el mapa, barrios y estado.' },
   programacion: { Icono: IconoCalendario, entrega: 4, descripcion: 'Turnos y programación del servicio.' },
 };

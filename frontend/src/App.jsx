@@ -10,6 +10,9 @@ import DetalleVehiculo from './pages/vehiculos/DetalleVehiculo.jsx';
 import ListaConductores from './pages/conductores/ListaConductores.jsx';
 import FormularioConductor from './pages/conductores/FormularioConductor.jsx';
 import DetalleConductor from './pages/conductores/DetalleConductor.jsx';
+import ListaRutas from './pages/rutas/ListaRutas.jsx';
+import FormularioRuta from './pages/rutas/FormularioRuta.jsx';
+import DetalleRuta from './pages/rutas/DetalleRuta.jsx';
 import ListaBarrios from './pages/barrios/ListaBarrios.jsx';
 import FormularioBarrio from './pages/barrios/FormularioBarrio.jsx';
 
@@ -30,7 +33,10 @@ export default function App() {
           <Route path="/conductores/nuevo" element={<FormularioConductor />} />
           <Route path="/conductores/:id" element={<DetalleConductor />} />
           <Route path="/conductores/:id/editar" element={<FormularioConductor />} />
-          <Route path="/rutas" element={<ModuloPendiente clave="rutas" nombre="Rutas" />} />
+          <Route path="/rutas" element={<ListaRutas />} />
+          <Route path="/rutas/nueva" element={<FormularioRuta />} />
+          <Route path="/rutas/:id" element={<DetalleRuta />} />
+          <Route path="/rutas/:id/editar" element={<FormularioRuta />} />
           <Route path="/barrios" element={<ListaBarrios />} />
           <Route path="/barrios/nuevo" element={<FormularioBarrio />} />
           <Route path="/barrios/:id/editar" element={<FormularioBarrio />} />
