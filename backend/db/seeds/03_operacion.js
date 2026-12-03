@@ -22,7 +22,11 @@ exports.seed = async (knex) => {
   }
 
   const barrios = {};
-  for (const nombre_barrio of ['Centro', 'Puertos', 'Playita', 'Palo Seco', 'Marina', 'Oriente']) {
+  for (const nombre_barrio of [
+    'Centro', 'Puertos', 'Playita', 'Palo Seco', 'Marina', 'Oriente',
+    // Entrega 3: más barrios de Buenaventura para el módulo de barrios y las rutas
+    'Pueblo Nuevo', 'Bellavista', 'La Independencia', 'Juan XXIII', 'El Firme', 'Lleras', 'San Luis', 'Bolívar',
+  ]) {
     const existente = await knex('barrio').where({ nombre_barrio }).first('id_barrio');
     const [fila] = existente
       ? [existente]
@@ -97,20 +101,48 @@ exports.seed = async (knex) => {
     { placa: 'TLP099', num_interno: 'V-99', tipo: 'VOLQUETA', marca: 'Ford', modelo: 'F-600 2012', capacidad_ton: 7, fecha_adquisicion: '2012-04-18', estado_operativo: 'FUERA_SERVICIO', activo: false },
   ]).returning('id_vehiculo');
 
-  // Rutas: macroruta -> microruta -> paradas; programación con días de servicio
+  // Rutas: macroruta -> microruta -> paradas; programación con días de servicio.
+  // trazado: recorrido en el mapa como GeoJSON LineString, con [longitud, latitud] en orden.
+  // Las coordenadas son aproximadas, sobre Buenaventura (isla de Cascajal y zona continental).
+  const linea = (...puntos) => ({ type: 'LineString', coordinates: puntos });
   const rutas = [
-    { macro: 'Barrido Centro y Puertos', micro: 'Centro - Puertos', cuadrilla: 'Cuadrilla Centro', dias: [1, 2, 3, 4, 5, 6],
-      paradas: [['Centro', '06:30'], ['Puertos', '08:00']] },
-    { macro: 'Barrido Playita y Palo Seco', micro: 'Playita - Palo Seco', cuadrilla: 'Cuadrilla Playita', dias: [1, 4],
-      paradas: [['Playita', '06:30'], ['Palo Seco', '08:30']] },
-    { macro: 'Barrido Marina y Oriente', micro: 'Marina - Oriente', cuadrilla: 'Cuadrilla Playita', dias: [2, 5],
-      paradas: [['Marina', '14:30'], ['Oriente', '16:00']] },
+    { macro: 'Barrido Centro y Puertos', micro: 'Centro - Puertos', tipo: 'BARRIDO', estado: 'ACTIVA',
+      cuadrilla: 'Cuadrilla Centro', dias: [1, 2, 3, 4, 5, 6], vehiculo: 0, conductor: 'crivas', turno: 'MAÑANA',
+      paradas: [['Centro', '06:30'], ['Puertos', '08:00']],
+      trazado: linea([-77.0790, 3.8935], [-77.0768, 3.8918], [-77.0745, 3.8903], [-77.0722, 3.8884], [-77.0703, 3.8867]) },
+    { macro: 'Barrido Playita y Palo Seco', micro: 'Playita - Palo Seco', tipo: 'BARRIDO', estado: 'ACTIVA',
+      cuadrilla: 'Cuadrilla Playita', dias: [1, 4], vehiculo: 1, conductor: 'amosquera', turno: 'MAÑANA',
+      paradas: [['Playita', '06:30'], ['Palo Seco', '08:30']],
+      trazado: linea([-77.0700, 3.8960], [-77.0672, 3.8949], [-77.0645, 3.8931], [-77.0618, 3.8912]) },
+    { macro: 'Barrido Marina y Oriente', micro: 'Marina - Oriente', tipo: 'BARRIDO', estado: 'ACTIVA',
+      cuadrilla: 'Cuadrilla Playita', dias: [2, 5], vehiculo: 1, conductor: 'amosquera', turno: 'TARDE',
+      paradas: [['Marina', '14:30'], ['Oriente', '16:00']],
+      trazado: linea([-77.0660, 3.8845], [-77.0610, 3.8828], [-77.0560, 3.8815], [-77.0505, 3.8806]) },
+    // Ruta suspendida: cuenta en el dashboard como suspendida y no se puede programar
+    { macro: 'Recolección Bellavista e Independencia', micro: 'Bellavista - La Independencia', tipo: 'RECOLECCION',
+      estado: 'SUSPENDIDA', paradas: [['Bellavista', '07:00'], ['La Independencia', '09:00']],
+      trazado: linea([-77.0450, 3.8790], [-77.0400, 3.8776], [-77.0350, 3.8768], [-77.0300, 3.8763], [-77.0250, 3.8770]) },
+    // Ruta activa todavía sin trazado: sirve para probar que no se programa una ruta sin recorrido
+    { macro: 'Recolección Pueblo Nuevo y Juan XXIII', micro: 'Pueblo Nuevo - Juan XXIII', tipo: 'RECOLECCION',
+      estado: 'ACTIVA', paradas: [['Pueblo Nuevo', '06:00'], ['Juan XXIII', '07:30']], trazado: null },
   ];
+
+  // Entrega 4: cada programación lleva vehículo, conductor y turno (horario)
+  const turnos = Object.fromEntries(
+    (await knex('turno').select('nombre_turno', 'id_turno')).map((t) => [t.nombre_turno, t.id_turno]),
+  );
 
   const programaciones = [];
   for (const r of rutas) {
     const [macroruta] = await knex('macroruta')
-      .insert({ nombre_macroruta: r.macro, descripcion: `Ruta de prueba: ${r.micro}`, tipo_servicio: 'BARRIDO' })
+      .insert({
+        nombre_macroruta: r.macro,
+        descripcion: `Ruta de prueba: ${r.micro}`,
+        tipo_servicio: r.tipo,
+        estado: r.estado,
+        trazado: r.trazado ? JSON.stringify(r.trazado) : null,
+        trazado_actualizado_en: r.trazado ? knex.fn.now() : null,
+      })
       .returning('id_macroruta');
     const [microruta] = await knex('microruta')
       .insert({ id_macroruta: macroruta.id_macroruta, nombre_microruta: r.micro })
@@ -121,9 +153,13 @@ exports.seed = async (knex) => {
       orden_visita: i + 1,
       hora_estimada_llegada: hora,
     })));
+    if (!r.cuadrilla) continue; // las rutas 4 y 5 no tienen programación
     const [programacion] = await knex('programacion_ruta').insert({
       id_macroruta: macroruta.id_macroruta,
       id_cuadrilla: cuadrillas[r.cuadrilla],
+      id_vehiculo: vehiculos[r.vehiculo].id_vehiculo,
+      id_conductor: conductores[r.conductor],
+      id_turno: turnos[r.turno],
       vigencia_desde: '2026-11-01',
       vigencia_hasta: '2026-12-31',
     }).returning('id_programacion');
@@ -133,9 +169,6 @@ exports.seed = async (knex) => {
     programaciones.push({ ...programacion, ...microruta, id_cuadrilla: cuadrillas[r.cuadrilla] });
   }
 
-  const turnos = Object.fromEntries(
-    (await knex('turno').select('nombre_turno', 'id_turno')).map((t) => [t.nombre_turno, t.id_turno]),
-  );
 
   const [asignacionCentro] = await knex('asignacion').insert([
     { id_programacion: programaciones[0].id_programacion, id_turno: turnos['MAÑANA'], id_vehiculo: vehiculos[0].id_vehiculo,
