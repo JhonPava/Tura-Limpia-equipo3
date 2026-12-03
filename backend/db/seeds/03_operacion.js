@@ -107,15 +107,15 @@ exports.seed = async (knex) => {
   const linea = (...puntos) => ({ type: 'LineString', coordinates: puntos });
   const rutas = [
     { macro: 'Barrido Centro y Puertos', micro: 'Centro - Puertos', tipo: 'BARRIDO', estado: 'ACTIVA',
-      cuadrilla: 'Cuadrilla Centro', dias: [1, 2, 3, 4, 5, 6],
+      cuadrilla: 'Cuadrilla Centro', dias: [1, 2, 3, 4, 5, 6], vehiculo: 0, conductor: 'crivas', turno: 'MAÑANA',
       paradas: [['Centro', '06:30'], ['Puertos', '08:00']],
       trazado: linea([-77.0790, 3.8935], [-77.0768, 3.8918], [-77.0745, 3.8903], [-77.0722, 3.8884], [-77.0703, 3.8867]) },
     { macro: 'Barrido Playita y Palo Seco', micro: 'Playita - Palo Seco', tipo: 'BARRIDO', estado: 'ACTIVA',
-      cuadrilla: 'Cuadrilla Playita', dias: [1, 4],
+      cuadrilla: 'Cuadrilla Playita', dias: [1, 4], vehiculo: 1, conductor: 'amosquera', turno: 'MAÑANA',
       paradas: [['Playita', '06:30'], ['Palo Seco', '08:30']],
       trazado: linea([-77.0700, 3.8960], [-77.0672, 3.8949], [-77.0645, 3.8931], [-77.0618, 3.8912]) },
     { macro: 'Barrido Marina y Oriente', micro: 'Marina - Oriente', tipo: 'BARRIDO', estado: 'ACTIVA',
-      cuadrilla: 'Cuadrilla Playita', dias: [2, 5],
+      cuadrilla: 'Cuadrilla Playita', dias: [2, 5], vehiculo: 1, conductor: 'amosquera', turno: 'TARDE',
       paradas: [['Marina', '14:30'], ['Oriente', '16:00']],
       trazado: linea([-77.0660, 3.8845], [-77.0610, 3.8828], [-77.0560, 3.8815], [-77.0505, 3.8806]) },
     // Ruta suspendida: cuenta en el dashboard como suspendida y no se puede programar
@@ -126,6 +126,11 @@ exports.seed = async (knex) => {
     { macro: 'Recolección Pueblo Nuevo y Juan XXIII', micro: 'Pueblo Nuevo - Juan XXIII', tipo: 'RECOLECCION',
       estado: 'ACTIVA', paradas: [['Pueblo Nuevo', '06:00'], ['Juan XXIII', '07:30']], trazado: null },
   ];
+
+  // Entrega 4: cada programación lleva vehículo, conductor y turno (horario)
+  const turnos = Object.fromEntries(
+    (await knex('turno').select('nombre_turno', 'id_turno')).map((t) => [t.nombre_turno, t.id_turno]),
+  );
 
   const programaciones = [];
   for (const r of rutas) {
@@ -152,6 +157,9 @@ exports.seed = async (knex) => {
     const [programacion] = await knex('programacion_ruta').insert({
       id_macroruta: macroruta.id_macroruta,
       id_cuadrilla: cuadrillas[r.cuadrilla],
+      id_vehiculo: vehiculos[r.vehiculo].id_vehiculo,
+      id_conductor: conductores[r.conductor],
+      id_turno: turnos[r.turno],
       vigencia_desde: '2026-11-01',
       vigencia_hasta: '2026-12-31',
     }).returning('id_programacion');
@@ -161,10 +169,6 @@ exports.seed = async (knex) => {
     programaciones.push({ ...programacion, ...microruta, id_cuadrilla: cuadrillas[r.cuadrilla] });
   }
 
-
-  const turnos = Object.fromEntries(
-    (await knex('turno').select('nombre_turno', 'id_turno')).map((t) => [t.nombre_turno, t.id_turno]),
-  );
 
   const [asignacionCentro] = await knex('asignacion').insert([
     { id_programacion: programaciones[0].id_programacion, id_turno: turnos['MAÑANA'], id_vehiculo: vehiculos[0].id_vehiculo,
