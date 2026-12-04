@@ -1,7 +1,8 @@
-# API de Tura Limpia · Entrega 2
+# API de Tura Limpia · Entrega 3
 
-Documentación de los endpoints del backend: autenticación, dashboard, vehículos y conductores.
+Documentación de los endpoints del backend: autenticación, dashboard, vehículos, conductores, barrios y rutas.
 
+- **URL base pública:** `https://tura-limpia-equipo3.onrender.com` (la primera petición puede tardar cerca de un minuto si el servidor estaba dormido)
 - **URL base en local:** `http://localhost:4000`
 - **Formato:** JSON en el cuerpo de las peticiones y de las respuestas (`Content-Type: application/json`).
 - **Ejemplos listos para ejecutar:** [`ejemplos-api.http`](ejemplos-api.http)
@@ -15,7 +16,9 @@ Documentación de los endpoints del backend: autenticación, dashboard, vehícul
 5. [Dashboard (`/api/dashboard`)](#5-dashboard-apidashboard)
 6. [Vehículos (`/api/vehiculos`)](#6-vehículos-apivehiculos)
 7. [Conductores (`/api/conductores`)](#7-conductores-apiconductores)
-8. [Resumen de códigos de error](#8-resumen-de-códigos-de-error)
+8. [Barrios (`/api/barrios`)](#8-barrios-apibarrios)
+9. [Rutas (`/api/rutas`)](#9-rutas-apirutas)
+10. [Resumen de códigos de error](#10-resumen-de-códigos-de-error)
 
 ---
 
@@ -139,7 +142,7 @@ Indica si el backend está encendido y conectado a PostgreSQL.
 
 ### `GET /api/dashboard` · Solo ADMIN
 
-Devuelve los indicadores del panel. **Se calculan en la base de datos en cada consulta**, así que cambian apenas se registra, edita o desactiva un vehículo o un conductor.
+Devuelve los indicadores del panel. **Se calculan en la base de datos en cada consulta**, así que cambian apenas se registra, edita o desactiva un vehículo o un conductor, o se suspende o activa una ruta.
 
 **Respuesta 200**
 
@@ -148,10 +151,11 @@ Devuelve los indicadores del panel. **Se calculan en la base de datos en cada co
   "usuario": { "idUsuario": 1, "nombre": "Administrador General", "roles": ["ADMIN"], "...": "..." },
   "vehiculos": { "total": 6, "disponibles": 2, "mantenimiento": 2 },
   "conductores": { "total": 4, "activos": 2 },
+  "rutas": { "total": 5, "activas": 4, "suspendidas": 1 },
   "modulos": [
     { "nombre": "Vehículos", "ruta": "/vehiculos", "total": 6 },
     { "nombre": "Conductores", "ruta": "/conductores", "total": 4 },
-    { "nombre": "Rutas", "ruta": "/rutas", "total": 3 },
+    { "nombre": "Rutas", "ruta": "/rutas", "total": 5 },
     { "nombre": "Programación", "ruta": "/programacion", "total": 3 }
   ]
 }
@@ -164,6 +168,9 @@ Devuelve los indicadores del panel. **Se calculan en la base de datos en cada co
 | `vehiculos.mantenimiento` | De esos, los que están en estado `MANTENIMIENTO` |
 | `conductores.total` | Todos los conductores registrados |
 | `conductores.activos` | Los conductores en estado `ACTIVO` |
+| `rutas.total` | Rutas que no están dadas de baja (`INACTIVA`) |
+| `rutas.activas` | De esas, las que están en estado `ACTIVA` |
+| `rutas.suspendidas` | De esas, las que están en estado `SUSPENDIDA` |
 
 Los números del ejemplo son los que da la base con los datos de prueba (`npm run db:reset`).
 
@@ -418,13 +425,193 @@ Ejemplo de documento repetido:
 
 ---
 
-## 8. Resumen de códigos de error
+## 8. Barrios (`/api/barrios`)
+
+Todas las rutas son **solo para ADMIN**. Un barrio (o sector) es una zona de Buenaventura por la que pasan las rutas.
+
+| Método | Ruta | Qué hace | Respuesta correcta |
+|---|---|---|---|
+| GET | `/api/barrios` | Lista los barrios | 200 `{ barrios: [...] }` |
+| POST | `/api/barrios` | Registra un barrio | 201 `{ barrio }` |
+| GET | `/api/barrios/:id` | Consulta un barrio | 200 `{ barrio }` |
+| PUT | `/api/barrios/:id` | Edita un barrio (también su estado) | 200 `{ barrio }` |
+
+### Campos de un barrio
+
+| Campo | Tipo | Obligatorio | Reglas |
+|---|---|---|---|
+| `nombre` | texto | Sí | Máximo 100 caracteres |
+| `comuna` | texto | No | Máximo 50 caracteres. Vacío o `null` = sin comuna |
+| `estado` | texto | Solo al editar | `ACTIVO` (por defecto) o `INACTIVO` |
+
+**No se puede repetir** el mismo nombre en la misma comuna, aunque cambien las mayúsculas ("Centro" y "centro").
+
+La respuesta trae además `idBarrio` y `rutas`: cuántas rutas (no dadas de baja) pasan por el barrio.
+
+### `GET /api/barrios`
+
+Por defecto **no muestra los inactivos**. Ordena por nombre.
+
+| Parámetro | Ejemplo | Qué hace |
+|---|---|---|
+| `buscar` | `?buscar=centro` | Busca en el nombre y en la comuna |
+| `incluirInactivos` | `?incluirInactivos=true` | Incluye los inactivos |
+
+**Respuesta 200**
+
+```json
+{
+  "barrios": [
+    { "idBarrio": 1, "nombre": "Centro", "comuna": null, "estado": "ACTIVO", "rutas": 1 }
+  ]
+}
+```
+
+### `POST /api/barrios`
+
+```json
+{ "nombre": "San Antonio", "comuna": "Comuna 3" }
+```
+
+**Respuesta 201:** `{ "barrio": { "idBarrio": 15, "nombre": "San Antonio", "comuna": "Comuna 3", "estado": "ACTIVO", "rutas": 0 } }`
+
+### `PUT /api/barrios/:id`
+
+Se envían `nombre`, `comuna` y `estado`. Un barrio `INACTIVO` ya no se ofrece al crear rutas, pero las rutas que pasan por él lo conservan.
+
+### Errores de barrios
+
+| Estado | Código | Cuándo |
+|---|---|---|
+| 400 | `DATOS_INVALIDOS` | Falta el nombre o un campo tiene un formato inválido |
+| 404 | `BARRIO_NO_ENCONTRADO` | El id no existe o no es un número |
+| 409 | `BARRIO_DUPLICADO` | Ya existe un barrio con ese nombre en esa comuna |
+
+---
+
+## 9. Rutas (`/api/rutas`)
+
+Todas las rutas son **solo para ADMIN**. Una ruta de recolección o barrido tiene nombre, descripción, tipo de servicio, estado, los barrios que recorre y el **trazado** de su recorrido en el mapa.
+
+| Método | Ruta | Qué hace | Respuesta correcta |
+|---|---|---|---|
+| GET | `/api/rutas` | Lista las rutas | 200 `{ rutas: [...] }` |
+| POST | `/api/rutas` | Crea una ruta (queda `ACTIVA`) | 201 `{ ruta }` |
+| GET | `/api/rutas/:id` | Consulta una ruta, con su trazado | 200 `{ ruta }` |
+| PUT | `/api/rutas/:id` | Edita los datos y los barrios | 200 `{ ruta }` |
+| PATCH | `/api/rutas/:id/suspender` | Suspende la ruta | 200 `{ ruta }` |
+| PATCH | `/api/rutas/:id/activar` | Vuelve a activar la ruta | 200 `{ ruta }` |
+| PUT | `/api/rutas/:id/trazado` | Guarda el recorrido dibujado en el mapa | 200 `{ ruta }` |
+
+### Campos de una ruta
+
+| Campo | Tipo | Obligatorio | Reglas |
+|---|---|---|---|
+| `nombre` | texto | Sí | Máximo 100 caracteres. **No se puede repetir** (aunque cambien las mayúsculas) |
+| `descripcion` | texto | Sí | Máximo 500 caracteres |
+| `tipoServicio` | texto | Sí | `RECOLECCION` o `BARRIDO` |
+| `barrios` | lista de números | No | Ids de barrios **en el orden del recorrido**, sin repetir. Máximo 50 |
+
+La respuesta trae además:
+
+| Campo | Qué es |
+|---|---|
+| `idRuta` | Identificador |
+| `estado` | `ACTIVA` o `SUSPENDIDA` |
+| `barrios` | `[{ idBarrio, nombre }]` en el orden del recorrido |
+| `tieneTrazado`, `puntos` | Si ya tiene recorrido y cuántos puntos tiene |
+| `trazadoActualizadoEn` | Cuándo se guardó el recorrido por última vez (hora de Colombia) |
+| `programacionesActivas` | Cuántas programaciones activas usan la ruta |
+| `trazado` | Solo en `GET /api/rutas/:id` y en las respuestas de crear, editar y guardar: el recorrido completo |
+
+**Cómo se guardan los barrios:** como paradas (`parada_ruta`) de la microruta principal de la ruta, en orden. Si se quita un barrio que ya tiene recorridos registrados, su parada no se borra: queda `INACTIVA` para no perder el historial.
+
+### `GET /api/rutas`
+
+| Parámetro | Ejemplo | Qué hace |
+|---|---|---|
+| `buscar` | `?buscar=centro` | Busca en el nombre y la descripción |
+| `estado` | `?estado=SUSPENDIDA` | `ACTIVA` o `SUSPENDIDA` |
+| `tipoServicio` | `?tipoServicio=BARRIDO` | `RECOLECCION` o `BARRIDO` |
+
+La lista no trae el trazado completo (solo `tieneTrazado` y `puntos`), para que cargue rápido.
+
+### `POST /api/rutas`
+
+```json
+{
+  "nombre": "Recolección San Antonio",
+  "descripcion": "Recolección domiciliaria en San Antonio y el Centro.",
+  "tipoServicio": "RECOLECCION",
+  "barrios": [15, 1]
+}
+```
+
+**Respuesta 201**
+
+```json
+{
+  "ruta": {
+    "idRuta": 6,
+    "nombre": "Recolección San Antonio",
+    "descripcion": "Recolección domiciliaria en San Antonio y el Centro.",
+    "tipoServicio": "RECOLECCION",
+    "estado": "ACTIVA",
+    "tieneTrazado": false,
+    "puntos": 0,
+    "trazadoActualizadoEn": null,
+    "barrios": [
+      { "idBarrio": 15, "nombre": "San Antonio" },
+      { "idBarrio": 1, "nombre": "Centro" }
+    ],
+    "programacionesActivas": 0,
+    "trazado": null
+  }
+}
+```
+
+### `PUT /api/rutas/:id/trazado`
+
+Guarda la línea del recorrido en formato **GeoJSON `LineString`**: una lista de puntos **del inicio al final**.
+
+```json
+{
+  "trazado": {
+    "type": "LineString",
+    "coordinates": [[-77.079, 3.8935], [-77.0768, 3.8918], [-77.0745, 3.8903]]
+  }
+}
+```
+
+- Cada punto es **`[longitud, latitud]`** (así lo define GeoJSON). Ojo: Leaflet usa el orden contrario, `[latitud, longitud]`; el mapa del frontend hace el cambio.
+- Entre 2 y 500 puntos, todos **dentro de Buenaventura** (un punto lejos casi siempre es un clic equivocado en el mapa).
+- Se guardan hasta 6 decimales (unos 10 cm).
+- Se guarda en la columna `macroruta.trazado` de la base de datos ([`docs/base-de-datos.md`](base-de-datos.md)).
+
+### `PATCH /api/rutas/:id/suspender` y `/activar`
+
+No llevan cuerpo. Suspender no borra nada: la ruta deja de poderse programar hasta que se active otra vez.
+
+### Errores de rutas
+
+| Estado | Código | Cuándo |
+|---|---|---|
+| 400 | `DATOS_INVALIDOS` | Falta un campo, el tipo no es válido, un barrio no existe o está repetido, o el trazado no es válido |
+| 404 | `RUTA_NO_EXISTE` | El id no existe o no es un número |
+| 409 | `RUTA_DUPLICADA` | Ya existe una ruta con ese nombre |
+| 409 | `RUTA_YA_SUSPENDIDA` / `RUTA_YA_ACTIVA` | La ruta ya estaba en ese estado |
+
+> `RUTA_NO_EXISTE` es la ruta de recolección que no existe. `RUTA_NO_ENCONTRADA` es otra cosa: una dirección de la API que no existe (por ejemplo, `/api/rutaz`).
+
+---
+
+## 10. Resumen de códigos de error
 
 | Estado | Significado | Códigos |
 |---|---|---|
 | 400 | Datos inválidos | `DATOS_INVALIDOS` |
 | 401 | Sin sesión o sesión no válida | `NO_AUTENTICADO`, `TOKEN_INVALIDO`, `CREDENCIALES_INVALIDAS` |
 | 403 | Sin permiso | `SIN_PERMISOS`, `CUENTA_DESACTIVADA` |
-| 404 | No existe | `VEHICULO_NO_ENCONTRADO`, `CONDUCTOR_NO_ENCONTRADO`, `RUTA_NO_ENCONTRADA` |
-| 409 | Conflicto con los datos guardados | `VEHICULO_DUPLICADO`, `VEHICULO_DESACTIVADO`, `VEHICULO_YA_DESACTIVADO`, `CONDUCTOR_DUPLICADO`, `CONDUCTOR_DESACTIVADO`, `CONDUCTOR_YA_DESACTIVADO` |
+| 404 | No existe | `VEHICULO_NO_ENCONTRADO`, `CONDUCTOR_NO_ENCONTRADO`, `BARRIO_NO_ENCONTRADO`, `RUTA_NO_EXISTE`, `RUTA_NO_ENCONTRADA` (dirección de la API que no existe) |
+| 409 | Conflicto con los datos guardados | `VEHICULO_DUPLICADO`, `VEHICULO_DESACTIVADO`, `VEHICULO_YA_DESACTIVADO`, `CONDUCTOR_DUPLICADO`, `CONDUCTOR_DESACTIVADO`, `CONDUCTOR_YA_DESACTIVADO`, `BARRIO_DUPLICADO`, `RUTA_DUPLICADA`, `RUTA_YA_SUSPENDIDA`, `RUTA_YA_ACTIVA` |
 | 500 | Error del servidor | `ERROR_INTERNO` |
