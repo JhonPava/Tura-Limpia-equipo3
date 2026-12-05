@@ -1,0 +1,46 @@
+/* Pantallas de rutas y barrios. Usan también las clases comunes de Vehiculos.css (tabla, filtros, detalle). */
+
+.estado-ruta-activa { background: #ecfdf3; color: #067647; }
+.estado-ruta-suspendida { background: #fffaeb; color: #b54708; }
+
+.acciones-encabezado { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.ruta-nombre { display: block; font-weight: 600; }
+.ruta-descripcion { display: block; color: var(--texto-suave); font-size: 13px; margin-top: 2px; max-width: 360px; }
+.sin-trazado { color: #b54708; font-weight: 600; }
+.con-trazado { color: #067647; font-weight: 600; }
+
+/* Campo que ocupa las dos columnas del formulario */
+.campo-ancho { grid-column: 1 / -1; }
+textarea { resize: vertical; min-height: 84px; }
+
+/* Barrios de la ruta en orden de recorrido */
+.barrios-elegir { display: flex; gap: 10px; }
+.barrios-elegir select { flex: 1; }
+.barrios-orden { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.barrios-orden li {
+  display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 12px;
+  border: 1px solid var(--borde); border-radius: 10px; background: #fbfdfc;
+}
+.barrios-orden .numero-orden {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto;
+  background: var(--verde-claro); color: var(--verde-oscuro); font-size: 13px; font-weight: 700;
+}
+.barrios-orden .nombre-barrio { flex: 1; font-weight: 500; }
+.boton-icono {
+  border: 1px solid var(--borde); background: #fff; border-radius: 8px; width: 32px; height: 32px;
+  cursor: pointer; font-size: 15px; color: var(--texto); display: grid; place-items: center;
+}
+.boton-icono:hover:not(:disabled) { background: #eef3f2; }
+.boton-icono:disabled { opacity: 0.35; cursor: default; }
+
+/* Lista de barrios en el detalle */
+.lista-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lista-chips li { background: #f2f4f7; border-radius: 999px; padding: 4px 10px; font-size: 14px; font-weight: 500; }
+
+/* Bloque del recorrido en el detalle de la ruta */
+.recorrido-tarjeta {
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+  padding: 22px 28px; max-width: 760px; margin-top: 18px;
+}
+.recorrido-tarjeta h2 { font-size: 18px; margin-bottom: 6px; }
