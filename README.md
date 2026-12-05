@@ -52,6 +52,21 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 
 **Qué incluye:** registrar, listar, consultar, editar y desactivar vehículos y conductores; placa, documento y licencia no repetidos; estado operativo de los vehículos (disponible, en servicio, mantenimiento, fuera de servicio); categoría, vencimiento de la licencia y estado de los conductores; y un dashboard con indicadores calculados en la base de datos (total de vehículos, disponibles y en mantenimiento; total de conductores y activos).
 
+## Correcciones de la entrega 2
+
+Observaciones de la revisión de la entrega 2 y lo que se hizo para atenderlas.
+
+| # | Observación | Corrección | Dónde verlo |
+|---|---|---|---|
+| 1 | El profesor indicó que no se deben subir ni hacer commits dentro de la página de GitHub, por ser una mala práctica. | Los cambios se realizan y verifican localmente, se organizan en ramas por aporte y se suben al repositorio mediante `git push` para revisarlos en un Pull Request. | [Repositorio](https://github.com/JhonPava/Tura-Limpia-equipo3) |
+
+### Verificaciones que se mantienen
+
+- **Las migraciones funcionan en una base limpia.** Los cambios de base de datos de la entrega 3 van en una migración nueva (`20261203000007_trazado_de_rutas.js`) y no se modificaron las anteriores. Se comprobó con `npm run db:reset` y deshaciendo y volviendo a aplicar todas las migraciones ([PR #30](https://github.com/JhonPava/Tura-Limpia-equipo3/pull/30)).
+- **El login y las rutas protegidas siguen funcionando.** Sin sesión, `/api/rutas`, `/api/barrios`, `/api/vehiculos`, `/api/conductores` y `/api/dashboard` responden 401, y un usuario que no es administrador no puede entrar al panel.
+- **Las 49 pruebas automáticas pasan** (`npm test`), incluidas las de vehículos y conductores de la entrega 2. Qué revisa cada una: [`docs/pruebas.md`](docs/pruebas.md).
+- **Cada integrante sube su aporte desde su propia cuenta**, con su rama y su Pull Request.
+
 ## Correcciones de la entrega 1
 
 Observaciones de la primera revisión y lo que se hizo para atenderlas.
