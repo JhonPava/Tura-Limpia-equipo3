@@ -1,21 +1,35 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../../api.js';
 import { AlertaError, AlertaExito } from '../../../components/Formulario.jsx';
 import Confirmar from '../../../components/Confirmar.jsx';
 import { formatoFechaHora } from '../rutasInfo.jsx';
 import MapaRecorrido from './MapaRecorrido.jsx';
+import { caminoPorCalles, calleMasCercana } from './calles.js';
 import {
-  MAX_PUNTOS, aGeoJson, deGeoJson, dentroDeBuenaventura, distanciaTotal, mismosPuntos, textoDistancia,
+  DIBUJO_VACIO, agregarParada, dibujoDesdeLinea, lineaDe, moverParada, quitarParada,
+} from './dibujo.js';
+import {
+  MAX_PUNTOS, aGeoJson, deGeoJson, dentroDeBuenaventura, distanciaTotal, mismosPuntos, simplificar, textoDistancia,
 } from './geo.js';
 import '../../../components/Animaciones.css';
 import './Recorrido.css';
+
+const MAX_PARADAS = 100;
+// Si el clic quedó a más de estos metros de una calle (en el agua, sobre casas…), se avisa que se movió.
+const METROS_PARA_AVISAR_AJUSTE = 25;
+
+const mismoPunto = (a, b) => a[0] === b[0] && a[1] === b[1];
 
 /**
  * Sección "Recorrido" del detalle de una ruta: muestra el trazado en el mapa y permite dibujarlo.
  *
  * Al dibujar:
- *   - cada clic en el mapa agrega un punto al final (el primero es el inicio A y el último el final B);
- *   - los puntos se pueden arrastrar para corregirlos y quitar con clic derecho;
+ *   - cada clic agrega una parada al final (la primera es el inicio A y la última el final B);
+ *   - con "Seguir las calles" (activado por defecto) cada tramo va por la carretera, calculado con
+ *     OSRM (calles.js), y un clic en el agua o sobre casas se pega a la calle más cercana;
+ *   - las paradas se arrastran para corregirlas y se quitan con clic derecho;
+ *   - "Ajustar a las calles" vuelve a calcular todos los tramos por la carretera (útil para
+ *     recorridos viejos trazados en línea recta);
  *   - "Deshacer" (o Ctrl+Z) vuelve un paso atrás y Esc cancela;
  *   - "Guardar recorrido" lo envía a PUT /api/rutas/:id/trazado como GeoJSON LineString.
  * Al recargar la página, el recorrido se reconstruye con lo que devuelve GET /api/rutas/:id.
@@ -25,60 +39,188 @@ import './Recorrido.css';
 export default function RecorridoRuta({ ruta, onCambio }) {
   const guardados = deGeoJson(ruta.trazado);
   const [editando, setEditando] = useState(false);
-  const [borrador, setBorrador] = useState([]);
-  const [historial, setHistorial] = useState([]); // versiones anteriores del borrador, para "Deshacer"
+  const [dibujo, setDibujo] = useState(DIBUJO_VACIO);
+  const [seguirCalles, setSeguirCalles] = useState(true);
+  const [pendientes, setPendientes] = useState(0); // cálculos de camino en espera o en curso
+  const calculando = pendientes > 0;
   const [encuadre, setEncuadre] = useState(0); // al aumentar, el mapa vuelve a mostrar todo el recorrido
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
-  const [nota, setNota] = useState(''); // aviso pequeño sobre el mapa (punto fuera de la zona, límite de puntos)
+  const [nota, setNota] = useState(''); // aviso pequeño sobre el mapa
   const [preguntandoCancelar, setPreguntandoCancelar] = useState(false);
 
-  const puntos = editando ? borrador : guardados;
-  const hayCambios = editando && !mismosPuntos(borrador, guardados);
-  const distancia = distanciaTotal(puntos);
+  // Copia del dibujo más reciente y fila de cálculos: los clics rápidos esperan su turno, en orden,
+  // y cada cálculo parte del dibujo que dejó el anterior (no de uno viejo).
+  const dibujoActual = useRef(DIBUJO_VACIO);
+  const historial = useRef([]); // dibujos anteriores, para "Deshacer"
+  const fila = useRef(Promise.resolve());
+
+  const linea = editando ? lineaDe(dibujo) : guardados;
+  const hayCambios = editando && !mismosPuntos(linea, guardados);
+  const distancia = distanciaTotal(linea);
+
+  // ---------- Camino entre dos paradas ----------
+
+  /**
+   * Tramo entre `desde` y `hasta`. Con "Seguir las calles" va por la carretera; si no (o si el
+   * servicio de calles no responde), en línea recta.
+   *   moverFinal: true  → el final se pega a la calle (parada nueva o arrastrada);
+   *               false → el final se queda donde está (es una parada que ya existía).
+   * Devuelve { tramo, final, metros }: los puntos del tramo, dónde quedó el final y cuánto se movió.
+   */
+  async function tramoEntre(desde, hasta, { moverFinal }) {
+    if (!seguirCalles) return { tramo: [desde, hasta], final: hasta, metros: 0 };
+    try {
+      const { puntos, metrosAjuste } = await caminoPorCalles(desde, hasta);
+      let tramo = mismoPunto(puntos[0], desde) ? puntos : [desde, ...puntos];
+      if (!moverFinal && !mismoPunto(tramo[tramo.length - 1], hasta)) tramo = [...tramo, hasta];
+      return { tramo, final: tramo[tramo.length - 1], metros: moverFinal ? metrosAjuste : 0 };
+    } catch {
+      setNota('No se pudo consultar el camino por las calles: este tramo quedó en línea recta.');
+      return { tramo: [desde, hasta], final: hasta, metros: 0 };
+    }
+  }
+
+  /** Primera parada: se pega a la calle más cercana si se están siguiendo las calles. */
+  async function pegarACalle(punto) {
+    if (!seguirCalles) return { final: punto, metros: 0 };
+    try {
+      const { punto: cercano, metros } = await calleMasCercana(punto);
+      return { final: cercano, metros };
+    } catch {
+      setNota('No se pudo consultar el mapa de calles: el punto quedó donde hiciste clic.');
+      return { final: punto, metros: 0 };
+    }
+  }
+
+  function avisarAjuste(metros) {
+    if (metros > METROS_PARA_AVISAR_AJUSTE) {
+      setNota(`El punto quedaba fuera de la calle: se movió ${Math.round(metros)} m hasta la calle más cercana.`);
+    }
+  }
+
+  /** Cambia el dibujo; si `conHistorial`, guarda el anterior para poder deshacer. */
+  function cambiarDibujo(nuevo, { conHistorial = true } = {}) {
+    if (conHistorial) historial.current = [...historial.current, dibujoActual.current];
+    dibujoActual.current = nuevo;
+    setDibujo(nuevo);
+  }
+
+  /**
+   * Pone en la fila un cálculo que puede tardar (consultar el camino por las calles).
+   * `tarea(dibujo)` recibe el dibujo más reciente y devuelve el nuevo (o nada, si no cambia).
+   */
+  function calcular(tarea) {
+    setPendientes((n) => n + 1);
+    setNota('');
+    fila.current = fila.current.then(async () => {
+      try {
+        const nuevo = await tarea(dibujoActual.current);
+        if (nuevo) cambiarDibujo(nuevo);
+      } finally {
+        setPendientes((n) => n - 1);
+      }
+    });
+  }
 
   // ---------- Acciones del dibujo ----------
 
-  /** Cambia el borrador y guarda la versión anterior para poder deshacer. */
-  const cambiarBorrador = useCallback((nuevo) => {
-    setHistorial((h) => [...h, borrador]);
-    setBorrador(nuevo);
-    setNota('');
-  }, [borrador]);
-
   function empezar() {
-    setBorrador(guardados);
-    setHistorial([]);
+    historial.current = [];
+    cambiarDibujo(dibujoDesdeLinea(guardados), { conHistorial: false });
     setAviso('');
     setError('');
     setEditando(true);
   }
 
   function agregar(punto) {
-    if (!dentroDeBuenaventura(punto)) return setNota('Ese punto queda fuera de Buenaventura. Haz clic dentro de la ciudad.');
-    if (borrador.length >= MAX_PUNTOS) return setNota(`El recorrido admite máximo ${MAX_PUNTOS} puntos.`);
-    return cambiarBorrador([...borrador, punto]);
-  }
-
-  function mover(indice, punto) {
     if (!dentroDeBuenaventura(punto)) {
-      setNota('Ese punto queda fuera de Buenaventura: se devolvió a donde estaba.');
-      setBorrador([...borrador]); // vuelve a dibujar el punto en su lugar
+      setNota('Ese punto queda fuera de Buenaventura. Haz clic dentro de la ciudad.');
       return;
     }
-    cambiarBorrador(borrador.map((p, i) => (i === indice ? punto : p)));
+    calcular(async (actual) => {
+      if (actual.paradas.length >= MAX_PARADAS) {
+        setNota(`Se pueden marcar máximo ${MAX_PARADAS} paradas.`);
+        return null;
+      }
+      const anterior = actual.paradas[actual.paradas.length - 1];
+      if (!anterior) {
+        const { final, metros } = await pegarACalle(punto);
+        avisarAjuste(metros);
+        return agregarParada(actual, final);
+      }
+      const { tramo, final, metros } = await tramoEntre(anterior, punto, { moverFinal: true });
+      avisarAjuste(metros);
+      return agregarParada(actual, final, tramo);
+    });
   }
 
-  const quitar = (indice) => cambiarBorrador(borrador.filter((_, i) => i !== indice));
-  const borrarTodo = () => cambiarBorrador([]);
+  function mover(i, punto) {
+    if (!dentroDeBuenaventura(punto)) {
+      setNota('Ese punto queda fuera de Buenaventura: se devolvió a donde estaba.');
+      setDibujo({ ...dibujoActual.current }); // vuelve a dibujar la parada en su lugar
+      return;
+    }
+    calcular(async (actual) => {
+      const { paradas } = actual;
+      let nueva = punto;
+      let tramoAntes = null;
+      let tramoDespues = null;
+      if (i > 0) {
+        const r = await tramoEntre(paradas[i - 1], punto, { moverFinal: true });
+        [nueva, tramoAntes] = [r.final, r.tramo];
+        avisarAjuste(r.metros);
+      } else {
+        const r = await pegarACalle(punto);
+        nueva = r.final;
+        avisarAjuste(r.metros);
+      }
+      if (i < paradas.length - 1) {
+        tramoDespues = (await tramoEntre(nueva, paradas[i + 1], { moverFinal: false })).tramo;
+      }
+      return moverParada(actual, i, nueva, tramoAntes, tramoDespues);
+    });
+  }
 
-  const deshacer = useCallback(() => {
-    if (!historial.length) return;
-    setBorrador(historial[historial.length - 1]);
-    setHistorial((h) => h.slice(0, -1));
+  function quitar(i) {
+    calcular(async (actual) => {
+      const { paradas } = actual;
+      const enMedio = i > 0 && i < paradas.length - 1;
+      const tramoNuevo = enMedio ? (await tramoEntre(paradas[i - 1], paradas[i + 1], { moverFinal: false })).tramo : null;
+      return quitarParada(actual, i, tramoNuevo);
+    });
+  }
+
+  /** Vuelve a calcular todos los tramos por la carretera, pegando cada parada a su calle. */
+  function ajustarACalles() {
+    calcular(async ({ paradas }) => {
+      const primera = await pegarACalle(paradas[0]);
+      let nuevo = agregarParada(DIBUJO_VACIO, primera.final);
+      for (let i = 1; i < paradas.length; i += 1) {
+        const r = await tramoEntre(nuevo.paradas[i - 1], paradas[i], { moverFinal: true });
+        nuevo = agregarParada(nuevo, r.final, r.tramo);
+      }
+      setEncuadre((n) => n + 1);
+      return nuevo;
+    });
+  }
+
+  const borrarTodo = () => {
+    cambiarDibujo(DIBUJO_VACIO);
     setNota('');
-  }, [historial]);
+  };
+
+  // Deshacer también espera su turno: si se pulsa justo después de un clic, deshace ese clic.
+  const deshacer = useCallback(() => {
+    fila.current = fila.current.then(() => {
+      const anterior = historial.current[historial.current.length - 1];
+      if (!anterior) return;
+      historial.current = historial.current.slice(0, -1);
+      cambiarDibujo(anterior, { conHistorial: false });
+      setNota('');
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const terminarEdicion = useCallback(() => {
     setEditando(false);
@@ -95,14 +237,16 @@ export default function RecorridoRuta({ ruta, onCambio }) {
   async function guardar() {
     setGuardando(true);
     setError('');
+    // Las calles traen muchas curvas: si pasan del máximo que acepta el backend, se dejan las que dan la forma.
+    const aGuardar = simplificar(linea, MAX_PUNTOS);
     try {
       const { ruta: actualizada } = await api(`/api/rutas/${ruta.idRuta}/trazado`, {
         method: 'PUT',
-        body: { trazado: aGeoJson(borrador) },
+        body: { trazado: aGeoJson(aGuardar) },
       });
       onCambio(actualizada);
       terminarEdicion();
-      setAviso(`Recorrido guardado: ${actualizada.puntos} puntos, ${textoDistancia(distanciaTotal(borrador))}.`);
+      setAviso(`Recorrido guardado: ${textoDistancia(distanciaTotal(aGuardar))} con ${actualizada.puntos} puntos.`);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -147,18 +291,20 @@ export default function RecorridoRuta({ ruta, onCambio }) {
   // La nota sobre el mapa se borra sola a los pocos segundos.
   useEffect(() => {
     if (!nota) return undefined;
-    const espera = setTimeout(() => setNota(''), 3500);
+    const espera = setTimeout(() => setNota(''), 4500);
     return () => clearTimeout(espera);
   }, [nota]);
 
   // ---------- Pantalla ----------
+
+  const { paradas } = dibujo;
 
   return (
     <section className={`recorrido-tarjeta${editando ? ' recorrido-editando' : ''}`} id="recorrido" aria-label="Recorrido de la ruta">
       <div className="recorrido-cabecera">
         <div>
           <h2>Recorrido</h2>
-          <Resumen editando={editando} puntos={puntos} distancia={distancia} ruta={ruta} />
+          <Resumen editando={editando} paradas={paradas.length} distancia={distancia} ruta={ruta} />
         </div>
         {!editando && (
           <div className="recorrido-botones">
@@ -179,39 +325,59 @@ export default function RecorridoRuta({ ruta, onCambio }) {
 
       {editando && (
         <div className="recorrido-herramientas aparecer">
-          <p className="recorrido-ayuda">
-            {borrador.length === 0
-              ? 'Haz clic en el mapa donde empieza la ruta (A) y sigue marcando las calles hasta el final (B).'
-              : 'Sigue marcando el camino. Arrastra un punto para corregirlo o haz clic derecho para quitarlo.'}
-          </p>
+          <div className="recorrido-fila">
+            <p className="recorrido-ayuda">
+              {paradas.length === 0
+                ? 'Haz clic en el mapa donde empieza la ruta (A) y sigue marcando hasta el final (B).'
+                : 'Sigue marcando el camino. Arrastra una parada para corregirla o haz clic derecho para quitarla.'}
+            </p>
+            <label className="interruptor" title="Cada tramo va por la carretera, no en línea recta">
+              <input type="checkbox" checked={seguirCalles} onChange={(e) => setSeguirCalles(e.target.checked)} />
+              <span className="interruptor-pista" aria-hidden="true" />
+              Seguir las calles
+            </label>
+          </div>
           <div className="recorrido-acciones">
-            <button type="button" className="boton boton-secundario" onClick={deshacer} disabled={!historial.length} title="Ctrl + Z">
+            <button type="button" className="boton boton-secundario" onClick={deshacer} disabled={!historial.current.length} title="Ctrl + Z">
               ↶ Deshacer
             </button>
-            <button type="button" className="boton boton-secundario" onClick={borrarTodo} disabled={!borrador.length}>
+            <button type="button" className="boton boton-secundario" onClick={borrarTodo} disabled={!paradas.length || calculando}>
               Borrar todo
             </button>
+            {seguirCalles && paradas.length > 1 && (
+              <button
+                type="button"
+                className="boton boton-secundario"
+                onClick={ajustarACalles}
+                disabled={calculando}
+                title="Vuelve a trazar todos los tramos por la carretera"
+              >
+                Ajustar a las calles
+              </button>
+            )}
             <span className="recorrido-separador" />
-            <button type="button" className="boton boton-secundario" onClick={cancelar} disabled={guardando} title="Esc">
+            <button type="button" className="boton boton-secundario" onClick={cancelar} disabled={guardando || calculando} title="Esc">
               Cancelar
             </button>
-            <button type="button" className="boton" onClick={guardar} disabled={guardando || borrador.length < 2 || !hayCambios}>
+            <button type="button" className="boton" onClick={guardar} disabled={guardando || calculando || linea.length < 2 || !hayCambios}>
               {guardando ? 'Guardando…' : 'Guardar recorrido'}
             </button>
           </div>
         </div>
       )}
 
-      <div className="mapa-contenedor">
+      <div className={`mapa-contenedor${calculando ? ' mapa-calculando' : ''}`}>
         <MapaRecorrido
-          puntos={puntos}
+          linea={linea}
+          paradas={editando ? paradas : undefined}
           editable={editando}
           onAgregar={agregar}
           onMover={mover}
           onQuitar={quitar}
           encuadre={encuadre}
         />
-        {nota && <div className="mapa-nota aparecer" role="status">{nota}</div>}
+        {calculando && <div className="mapa-nota aparecer" role="status">Buscando el camino por las calles…</div>}
+        {!calculando && nota && <div className="mapa-nota aparecer" role="status">{nota}</div>}
         {!editando && !ruta.tieneTrazado && (
           <div className="mapa-vacio">
             <strong>Esta ruta todavía no tiene recorrido</strong>
@@ -235,18 +401,25 @@ export default function RecorridoRuta({ ruta, onCambio }) {
   );
 }
 
-/** Línea de datos bajo el título: puntos, largo aproximado y cuándo se guardó. */
-function Resumen({ editando, puntos, distancia, ruta }) {
+/** Línea de datos bajo el título: largo aproximado, paradas marcadas o cuándo se guardó. */
+function Resumen({ editando, paradas, distancia, ruta }) {
   if (!editando && !ruta.tieneTrazado) {
     return <p className="texto-suave">Sin recorrido trazado.</p>;
   }
   return (
     <ul className="recorrido-datos">
-      <li><strong>{puntos.length}</strong> {puntos.length === 1 ? 'punto' : 'puntos'}</li>
       <li><strong>{textoDistancia(distancia)}</strong> aprox.</li>
-      {editando
-        ? <li className="recorrido-dibujando">Dibujando…</li>
-        : <li>Actualizado el {formatoFechaHora(ruta.trazadoActualizadoEn)}</li>}
+      {editando ? (
+        <>
+          <li><strong>{paradas}</strong> {paradas === 1 ? 'parada marcada' : 'paradas marcadas'}</li>
+          <li className="recorrido-dibujando">Dibujando…</li>
+        </>
+      ) : (
+        <>
+          <li><strong>{ruta.puntos}</strong> puntos</li>
+          <li>Actualizado el {formatoFechaHora(ruta.trazadoActualizadoEn)}</li>
+        </>
+      )}
     </ul>
   );
 }
