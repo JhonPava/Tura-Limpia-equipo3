@@ -8,17 +8,17 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 
 ## Entrega 3 · Rutas, mapa y URL pública
 
-| | |
-|---|---|
-| **Equipo** | EMPRESA 3 |
-| **Aplicación (URL pública)** | https://tura-limpia-equipo3.vercel.app |
-| **Backend (URL pública)** | https://tura-limpia-equipo3.onrender.com · [estado del servicio](https://tura-limpia-equipo3.onrender.com/api/health) |
-| **Repositorio** | https://github.com/JhonPava/Tura-Limpia-equipo3 |
-| **Release semana-3** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-3 |
-| **Evidencia de funcionamiento** | [Capturas de la entrega 3](#evidencia-de-la-entrega-3) |
-| **Correcciones de la entrega 2** | [Listado de correcciones](#correcciones-de-la-entrega-2) |
-| **Instrucciones de verificación** | [Verificar la entrega 3 en la URL pública](#instrucciones-para-verificar-la-entrega-3) |
-| **Documentación** | [API](docs/API.md) · [ejemplos para probarla](docs/ejemplos-api.http) · [base de datos](docs/base-de-datos.md) · [pruebas automáticas](docs/pruebas.md) |
+|                                   |                                                                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Equipo**                        | EMPRESA 3                                                                                                                                               |
+| **Aplicación (URL pública)**      | https://tura-limpia-equipo3.vercel.app                                                                                                                  |
+| **Backend (URL pública)**         | https://tura-limpia-equipo3.onrender.com · [estado del servicio](https://tura-limpia-equipo3.onrender.com/api/health)                                   |
+| **Repositorio**                   | https://github.com/JhonPava/Tura-Limpia-equipo3                                                                                                         |
+| **Release semana-3**              | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-3                                                                                   |
+| **Evidencia de funcionamiento**   | [Capturas de la entrega 3](#evidencia-de-la-entrega-3)                                                                                                  |
+| **Correcciones de la entrega 2**  | [Listado de correcciones](#correcciones-de-la-entrega-2)                                                                                                |
+| **Instrucciones de verificación** | [Verificar la entrega 3 en la URL pública](#instrucciones-para-verificar-la-entrega-3)                                                                  |
+| **Documentación**                 | [API](docs/API.md) · [ejemplos para probarla](docs/ejemplos-api.http) · [base de datos](docs/base-de-datos.md) · [pruebas automáticas](docs/pruebas.md) |
 
 **Credenciales:** las del administrador de la versión pública se entregan por Teams; no se publican en el repositorio.
 
@@ -40,15 +40,15 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 
 ## Entrega 2 · Vehículos, conductores y dashboard
 
-| | |
-|---|---|
-| **Equipo** | EMPRESA 3 |
-| **Repositorio** | https://github.com/JhonPava/Tura-Limpia-equipo3 |
-| **Release semana-2** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-2 |
-| **Evidencia de funcionamiento** | [Capturas de la entrega 2](#evidencia-de-la-entrega-2) |
-| **Correcciones de la entrega 1** | [Listado de correcciones](#correcciones-de-la-entrega-1) |
-| **Instrucciones de verificación** | [Verificar la entrega 2](#instrucciones-para-verificar-la-entrega-2) |
-| **Documentación de la API** | [`docs/API.md`](docs/API.md) · [ejemplos para probarla](docs/ejemplos-api.http) |
+|                                   |                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| **Equipo**                        | EMPRESA 3                                                                       |
+| **Repositorio**                   | https://github.com/JhonPava/Tura-Limpia-equipo3                                 |
+| **Release semana-2**              | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-2           |
+| **Evidencia de funcionamiento**   | [Capturas de la entrega 2](#evidencia-de-la-entrega-2)                          |
+| **Correcciones de la entrega 1**  | [Listado de correcciones](#correcciones-de-la-entrega-1)                        |
+| **Instrucciones de verificación** | [Verificar la entrega 2](#instrucciones-para-verificar-la-entrega-2)            |
+| **Documentación de la API**       | [`docs/API.md`](docs/API.md) · [ejemplos para probarla](docs/ejemplos-api.http) |
 
 **Qué incluye:** registrar, listar, consultar, editar y desactivar vehículos y conductores; placa, documento y licencia no repetidos; estado operativo de los vehículos (disponible, en servicio, mantenimiento, fuera de servicio); categoría, vencimiento de la licencia y estado de los conductores; y un dashboard con indicadores calculados en la base de datos (total de vehículos, disponibles y en mantenimiento; total de conductores y activos).
 
@@ -56,11 +56,11 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 
 Observaciones de la primera revisión y lo que se hizo para atenderlas.
 
-| # | Observación | Corrección | Dónde verlo |
-|---|---|---|---|
-| 1 | Los commits estaban muy concentrados en un integrante. | En la entrega 2 cada integrante sube su aporte desde su propia cuenta, en su propia rama y con Pull Request, para que los aportes individuales se identifiquen en GitHub. | [Pull Requests cerrados](https://github.com/JhonPava/Tura-Limpia-equipo3/pulls?q=is%3Apr+is%3Aclosed) · [Contributors](https://github.com/JhonPava/Tura-Limpia-equipo3/graphs/contributors) |
-| 2 | Si al login le faltaba el correo o la contraseña, la API respondía `Required` (en inglés). | Ahora responde "Ingresa tu correo y tu contraseña." tanto si el campo no llega como si llega vacío. Se agregó una prueba automática. | [PR #23](https://github.com/JhonPava/Tura-Limpia-equipo3/pull/23) |
-| 3 | El documento de requerimientos tenía un nombre con errores ("Funcionalesy" y un espacio antes de `.docx`), y los espacios hacían el enlace largo y fácil de romper. | Se renombró a `Requerimientos-Funcionales-Tura-Limpia.docx` y se actualizó el enlace del README. | [Documento](Documentacion/Requerimientos-Funcionales-Tura-Limpia.docx) |
+| #   | Observación                                                                                                                                                         | Corrección                                                                                                                                                                | Dónde verlo                                                                                                                                                                                 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Los commits estaban muy concentrados en un integrante.                                                                                                              | En la entrega 2 cada integrante sube su aporte desde su propia cuenta, en su propia rama y con Pull Request, para que los aportes individuales se identifiquen en GitHub. | [Pull Requests cerrados](https://github.com/JhonPava/Tura-Limpia-equipo3/pulls?q=is%3Apr+is%3Aclosed) · [Contributors](https://github.com/JhonPava/Tura-Limpia-equipo3/graphs/contributors) |
+| 2   | Si al login le faltaba el correo o la contraseña, la API respondía `Required` (en inglés).                                                                          | Ahora responde "Ingresa tu correo y tu contraseña." tanto si el campo no llega como si llega vacío. Se agregó una prueba automática.                                      | [PR #23](https://github.com/JhonPava/Tura-Limpia-equipo3/pull/23)                                                                                                                           |
+| 3   | El documento de requerimientos tenía un nombre con errores ("Funcionalesy" y un espacio antes de `.docx`), y los espacios hacían el enlace largo y fácil de romper. | Se renombró a `Requerimientos-Funcionales-Tura-Limpia.docx` y se actualizó el enlace del README.                                                                          | [Documento](Documentacion/Requerimientos-Funcionales-Tura-Limpia.docx)                                                                                                                      |
 
 ### Verificaciones que se mantienen
 
@@ -71,42 +71,42 @@ Observaciones de la primera revisión y lo que se hizo para atenderlas.
 
 ## Entrega 1 · Acceso administrativo
 
-| | |
-|---|---|
-| **Equipo** | EMPRESA 3 |
-| **Repositorio** | https://github.com/JhonPava/Tura-Limpia-equipo3 |
-| **Release semana-1** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-1 |
-| **Evidencia de funcionamiento** | [Capturas de la entrega 1 (release `semana-1`)](https://github.com/JhonPava/Tura-Limpia-equipo3/tree/semana-1/Evidencias) |
-| **Instrucciones de verificación** | [Verificar el acceso administrativo](#instrucciones-para-verificar-el-acceso-administrativo) |
-| **Documentación** | [Diagrama entidad-relación (MER)](Documentacion/MER.jpeg) · [Requerimientos funcionales](Documentacion/Requerimientos-Funcionales-Tura-Limpia.docx) |
+|                                   |                                                                                                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Equipo**                        | EMPRESA 3                                                                                                                                           |
+| **Repositorio**                   | https://github.com/JhonPava/Tura-Limpia-equipo3                                                                                                     |
+| **Release semana-1**              | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-1                                                                               |
+| **Evidencia de funcionamiento**   | [Capturas de la entrega 1 (release `semana-1`)](https://github.com/JhonPava/Tura-Limpia-equipo3/tree/semana-1/Evidencias)                           |
+| **Instrucciones de verificación** | [Verificar el acceso administrativo](#instrucciones-para-verificar-el-acceso-administrativo)                                                        |
+| **Documentación**                 | [Diagrama entidad-relación (MER)](Documentacion/MER.jpeg) · [Requerimientos funcionales](Documentacion/Requerimientos-Funcionales-Tura-Limpia.docx) |
 
 ---
 
 ## Integrantes
 
-| Integrante | Usuario GitHub | Rol |
-|---|---|---|
-| Wilmer Chamapuro Moya | [@chamapuromoyawilmer-lang](https://github.com/chamapuromoyawilmer-lang) | Documentación y pruebas |
-| Johnathan Javier Lozano Patiño | [@jonathan35356](https://github.com/jonathan35356) | Backend |
-| Juan Sebastián Salazar Aguirre | [@Sebastian245675](https://github.com/Sebastian245675) | Base de datos y backend |
-| Arley Mauricio Camacho Montoya | [@mauro12351](https://github.com/mauro12351) | Documentación y pruebas |
-| Karen Julieth Solis Mosquera | [@KarenSolis3004](https://github.com/KarenSolis3004) | Evidencia |
-| Jeison Enrique Solis Valverde | [@JEIBLEIK3](https://github.com/JEIBLEIK3) | Base de datos |
-| Juan Alejandro Roldan Rodríguez | [@jaroldan19](https://github.com/jaroldan19) | Evidencia |
-| Jhon Fernando Pava Gonzalez | [@JhonPava](https://github.com/JhonPava) | Frontend |
-| Duvan Andres Delgado Vergara | [@Duvan-Vergara1](https://github.com/Duvan-Vergara1) | Frontend |
+| Integrante                      | Usuario GitHub                                                           | Rol                     |
+| ------------------------------- | ------------------------------------------------------------------------ | ----------------------- |
+| Wilmer Chamapuro Moya           | [@chamapuromoyawilmer-lang](https://github.com/chamapuromoyawilmer-lang) | Documentación y pruebas |
+| Johnathan Javier Lozano Patiño  | [@jonathan35356](https://github.com/jonathan35356)                       | Backend                 |
+| Juan Sebastián Salazar Aguirre  | [@Sebastian245675](https://github.com/Sebastian245675)                   | Base de datos y backend |
+| Arley Mauricio Camacho Montoya  | [@mauro12351](https://github.com/mauro12351)                             | Documentación y pruebas |
+| Karen Julieth Solis Mosquera    | [@KarenSolis3004](https://github.com/KarenSolis3004)                     | Evidencia               |
+| Jeison Enrique Solis Valverde   | [@JEIBLEIK3](https://github.com/JEIBLEIK3)                               | Base de datos           |
+| Juan Alejandro Roldan Rodríguez | [@jaroldan19](https://github.com/jaroldan19)                             | Evidencia               |
+| Jhon Fernando Pava Gonzalez     | [@JhonPava](https://github.com/JhonPava)                                 | Frontend                |
+| Duvan Andres Delgado Vergara    | [@Duvan-Vergara1](https://github.com/Duvan-Vergara1)                     | Frontend                |
 
 ## Tecnologías
 
 Backend propio e independiente con PostgreSQL. No se usan servicios tipo backend-as-a-service (Supabase, Firebase, Atlas): los endpoints, controladores y migraciones están en este repositorio.
 
-| Capa | Tecnología |
-|---|---|
-| Base de datos | PostgreSQL 16 |
-| Backend | Node.js 20+, Express 5, Knex (migraciones y seeds), JWT, bcrypt, Zod |
-| Frontend | React 19, Vite, React Router |
-| Pruebas | `node:test` + Supertest (API) |
-| Organización | GitHub: ramas por funcionalidad, pull requests y releases semanales |
+| Capa          | Tecnología                                                           |
+| ------------- | -------------------------------------------------------------------- |
+| Base de datos | PostgreSQL 16                                                        |
+| Backend       | Node.js 20+, Express 5, Knex (migraciones y seeds), JWT, bcrypt, Zod |
+| Frontend      | React 19, Vite, React Router                                         |
+| Pruebas       | `node:test` + Supertest (API)                                        |
+| Organización  | GitHub: ramas por funcionalidad, pull requests y releases semanales  |
 
 ## Estructura del repositorio
 
@@ -211,11 +211,11 @@ Cubren: health check, autenticación y permisos, dashboard, gestión de conducto
 
 Los crea `npm run db:seed`:
 
-| Correo | Contraseña | Rol | Para qué sirve |
-|---|---|---|---|
-| `admin@turalimpia.co` | `Admin123*` | ADMIN | Entrar al panel |
-| `operador@turalimpia.co` | `Operador123*` | OPERADOR | Comprobar que alguien sin rol de administrador **no** entra |
-| `inactivo@turalimpia.co` | `Inactivo123*` | ADMIN (inactivo) | Comprobar el mensaje de cuenta desactivada |
+| Correo                   | Contraseña     | Rol              | Para qué sirve                                              |
+| ------------------------ | -------------- | ---------------- | ----------------------------------------------------------- |
+| `admin@turalimpia.co`    | `Admin123*`    | ADMIN            | Entrar al panel                                             |
+| `operador@turalimpia.co` | `Operador123*` | OPERADOR         | Comprobar que alguien sin rol de administrador **no** entra |
+| `inactivo@turalimpia.co` | `Inactivo123*` | ADMIN (inactivo) | Comprobar el mensaje de cuenta desactivada                  |
 
 > Estas credenciales son solo para desarrollo local. Las del entorno público se envían por Teams.
 
@@ -225,17 +225,17 @@ Los crea `npm run db:seed`:
 
 Con backend y frontend corriendo y los datos de prueba cargados:
 
-| # | Paso | Resultado esperado |
-|---|---|---|
-| 1 | Abrir <http://localhost:5173/dashboard> sin haber iniciado sesión | Redirige a `/login` |
-| 2 | Ingresar `admin@turalimpia.co` con una contraseña equivocada | Mensaje: **"Correo o contraseña incorrectos."** |
-| 3 | Dejar los campos vacíos y pulsar *Ingresar* | Mensaje: **"Ingresa tu correo y tu contraseña."** |
-| 4 | Ingresar con `operador@turalimpia.co` / `Operador123*` | Mensaje: **"Esta cuenta no tiene permisos de administrador."** |
-| 5 | Ingresar con `inactivo@turalimpia.co` / `Inactivo123*` | Mensaje: **"Tu cuenta está desactivada. Contacta al administrador."** |
-| 6 | Ingresar con `admin@turalimpia.co` / `Admin123*` | Abre el dashboard con accesos a **Vehículos, Conductores, Rutas y Programación** |
-| 7 | Recargar la página | La sesión se mantiene |
-| 8 | Pulsar *Cerrar sesión* | Vuelve al login con "Cerraste sesión correctamente." |
-| 9 | Intentar abrir `/dashboard` otra vez | Redirige a `/login` |
+| #   | Paso                                                              | Resultado esperado                                                               |
+| --- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1   | Abrir <http://localhost:5173/dashboard> sin haber iniciado sesión | Redirige a `/login`                                                              |
+| 2   | Ingresar `admin@turalimpia.co` con una contraseña equivocada      | Mensaje: **"Correo o contraseña incorrectos."**                                  |
+| 3   | Dejar los campos vacíos y pulsar _Ingresar_                       | Mensaje: **"Ingresa tu correo y tu contraseña."**                                |
+| 4   | Ingresar con `operador@turalimpia.co` / `Operador123*`            | Mensaje: **"Esta cuenta no tiene permisos de administrador."**                   |
+| 5   | Ingresar con `inactivo@turalimpia.co` / `Inactivo123*`            | Mensaje: **"Tu cuenta está desactivada. Contacta al administrador."**            |
+| 6   | Ingresar con `admin@turalimpia.co` / `Admin123*`                  | Abre el dashboard con accesos a **Vehículos, Conductores, Rutas y Programación** |
+| 7   | Recargar la página                                                | La sesión se mantiene                                                            |
+| 8   | Pulsar _Cerrar sesión_                                            | Vuelve al login con "Cerraste sesión correctamente."                             |
+| 9   | Intentar abrir `/dashboard` otra vez                              | Redirige a `/login`                                                              |
 
 ### Verificación directa en el backend (opcional)
 
@@ -283,49 +283,45 @@ El frontend también protege las páginas (`RutaProtegida`), pero quien decide d
 
 ## Endpoints (entrega 1)
 
-| Método | Ruta | Acceso | Descripción |
-|---|---|---|---|
-| GET | `/api/health` | Público | Estado del backend y de la conexión con PostgreSQL |
-| POST | `/api/auth/login` | Público | Inicia sesión. Body: `{ email, password }` |
-| POST | `/api/auth/logout` | Autenticado | Cierra la sesión actual |
-| GET | `/api/auth/me` | Autenticado | Datos del usuario de la sesión |
-| GET | `/api/dashboard` | Solo ADMIN | Usuario y módulos del panel |
+| Método | Ruta               | Acceso      | Descripción                                        |
+| ------ | ------------------ | ----------- | -------------------------------------------------- |
+| GET    | `/api/health`      | Público     | Estado del backend y de la conexión con PostgreSQL |
+| POST   | `/api/auth/login`  | Público     | Inicia sesión. Body: `{ email, password }`         |
+| POST   | `/api/auth/logout` | Autenticado | Cierra la sesión actual                            |
+| GET    | `/api/auth/me`     | Autenticado | Datos del usuario de la sesión                     |
+| GET    | `/api/dashboard`   | Solo ADMIN  | Usuario y módulos del panel                        |
 
 ## Endpoints de vehículos (backend)
 
 Todos los endpoints de vehículos requieren una sesión activa de administrador.
 
-| Método | Ruta | Descripción |
-|---|---|---|
-| GET | `/api/vehiculos` | Lista vehículos activos; admite `buscar`, `estadoOperativo` e `incluirInactivos=true` |
-| POST | `/api/vehiculos` | Registra un vehículo; valida placa y número interno únicos |
-| GET | `/api/vehiculos/:id` | Consulta un vehículo |
-| PUT | `/api/vehiculos/:id` | Edita datos y estado operativo |
-| PATCH | `/api/vehiculos/:id/desactivar` | Desactiva sin borrar el registro |
+| Método | Ruta                            | Descripción                                                                           |
+| ------ | ------------------------------- | ------------------------------------------------------------------------------------- |
+| GET    | `/api/vehiculos`                | Lista vehículos activos; admite `buscar`, `estadoOperativo` e `incluirInactivos=true` |
+| POST   | `/api/vehiculos`                | Registra un vehículo; valida placa y número interno únicos                            |
+| GET    | `/api/vehiculos/:id`            | Consulta un vehículo                                                                  |
+| PUT    | `/api/vehiculos/:id`            | Edita datos y estado operativo                                                        |
+| PATCH  | `/api/vehiculos/:id/desactivar` | Desactiva sin borrar el registro                                                      |
 
 Los estados operativos válidos son `DISPONIBLE`, `EN_SERVICIO`, `MANTENIMIENTO` y
 `FUERA_SERVICIO`. La respuesta usa nombres de campo en camelCase, por ejemplo
 `numInterno`, `capacidadTon` y `estadoOperativo`.
 
-
-
 ## Endpoints de conductores (backend)
 
 Todos los endpoints de conductores requieren una sesión activa de administrador.
 
-| Método | Ruta | Descripción |
-|---|---|---|
-| GET | `/api/conductores` | Lista conductores (sin los desactivados); admite `buscar`, `estado` e `incluirInactivos=true` |
-| POST | `/api/conductores` | Registra un conductor; valida documento, número de licencia y correo únicos |
-| GET | `/api/conductores/:id` | Consulta un conductor |
-| PUT | `/api/conductores/:id` | Edita datos, licencia y estado (`ACTIVO` o `SUSPENDIDO`) |
-| PATCH | `/api/conductores/:id/desactivar` | Desactiva sin borrar el registro (estado `INACTIVO`) |
+| Método | Ruta                              | Descripción                                                                                   |
+| ------ | --------------------------------- | --------------------------------------------------------------------------------------------- |
+| GET    | `/api/conductores`                | Lista conductores (sin los desactivados); admite `buscar`, `estado` e `incluirInactivos=true` |
+| POST   | `/api/conductores`                | Registra un conductor; valida documento, número de licencia y correo únicos                   |
+| GET    | `/api/conductores/:id`            | Consulta un conductor                                                                         |
+| PUT    | `/api/conductores/:id`            | Edita datos, licencia y estado (`ACTIVO` o `SUSPENDIDO`)                                      |
+| PATCH  | `/api/conductores/:id/desactivar` | Desactiva sin borrar el registro (estado `INACTIVO`)                                          |
 
 Las categorías de licencia válidas son `A1`, `A2`, `B1`, `B2`, `B3`, `C1`, `C2` y `C3`.
 
 **Documentación completa de la API**, con los campos, las reglas de validación, ejemplos de respuesta y todos los códigos de error: [`docs/API.md`](docs/API.md). Para probar los endpoints desde VS Code con la extensión REST Client: [`docs/ejemplos-api.http`](docs/ejemplos-api.http).
-
-
 
 ## Backend implementado para la entrega 1
 
@@ -358,25 +354,52 @@ Los errores tienen siempre el mismo formato: `{ "error": { "codigo": "...", "men
 
 **backend/.env**
 
-| Variable | Descripción |
-|---|---|
-| `DATABASE_URL` | Conexión a PostgreSQL |
-| `DATABASE_SSL` | `true` si la base de datos está en la nube |
-| `PORT` | Puerto del backend (4000 por defecto) |
-| `JWT_SECRET` | Clave para firmar tokens. **En producción, una cadena larga y aleatoria** |
-| `JWT_EXPIRES_IN` | Duración de la sesión (ej. `8h`) |
-| `CORS_ORIGIN` | URL(s) del frontend permitidas, separadas por coma |
-| `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Datos del administrador inicial |
+| Variable                                        | Descripción                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------- |
+| `DATABASE_URL`                                  | Conexión a PostgreSQL                                                     |
+| `DATABASE_SSL`                                  | `true` si la base de datos está en la nube                                |
+| `PORT`                                          | Puerto del backend (4000 por defecto)                                     |
+| `JWT_SECRET`                                    | Clave para firmar tokens. **En producción, una cadena larga y aleatoria** |
+| `JWT_EXPIRES_IN`                                | Duración de la sesión (ej. `8h`)                                          |
+| `CORS_ORIGIN`                                   | URL(s) del frontend permitidas, separadas por coma                        |
+| `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Datos del administrador inicial                                           |
 
 **frontend/.env**
 
-| Variable | Descripción |
-|---|---|
+| Variable       | Descripción     |
+| -------------- | --------------- |
 | `VITE_API_URL` | URL del backend |
 
 Los archivos `.env` **no se suben a GitHub** (están en `.gitignore`). En la nube se configuran en el panel del proveedor.
 
 ---
+
+## Evidencia de la entrega 3
+
+Capturas tomadas en la **versión pública**: https://tura-limpia-equipo3.vercel.app
+
+### Rutas
+
+|                                                                                                                |                                                                                 |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **1. Lista de rutas** con sus barrios, si tienen recorrido y su estado; filtros por estado y tipo de servicio. | ![Lista de rutas](Evidencias/entrega-3/rutas-01-lista.png)                      |
+| **2. Errores del formulario**: al crear una ruta vacía, cada campo muestra su mensaje.                         | ![Errores del formulario](Evidencias/entrega-3/rutas-02-errores-formulario.png) |
+| **3. Crear ruta** con nombre, descripción, tipo de servicio y los barrios en el orden del recorrido.           | ![Crear ruta](Evidencias/entrega-3/rutas-03-crear.png)                          |
+| **4. Ruta creada**: queda activa y muestra sus datos y barrios.                                                | ![Ruta creada](Evidencias/entrega-3/rutas-04-creada.png)                        |
+| **5. Editar**: cambio de la descripción y del orden de los barrios.                                            | ![Ruta editada](Evidencias/entrega-3/rutas-05-editar.png)                       |
+| **6. Suspender** pide confirmación.                                                                            | ![Confirmar suspender](Evidencias/entrega-3/rutas-06-suspender-confirmar.png)   |
+| **7. Ruta suspendida.**                                                                                        | ![Ruta suspendida](Evidencias/entrega-3/rutas-07-suspendida.png)                |
+| **8. Ruta activada otra vez.**                                                                                 | ![Ruta activada](Evidencias/entrega-3/rutas-08-activada.png)                    |
+
+### Mapa del recorrido
+
+|                                                                          |                                                                              |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| **1. Ruta sin recorrido**: el mapa aparece centrado en Buenaventura.     | ![Ruta sin recorrido](Evidencias/entrega-3/mapa-01-sin-recorrido.png)        |
+| **2. Dibujando el recorrido**: los puntos se marcan del inicio al final. | ![Dibujando el recorrido](Evidencias/entrega-3/mapa-02-dibujando.png)        |
+| **3. Recorrido guardado.**                                               | ![Recorrido guardado](Evidencias/entrega-3/mapa-03-guardado.png)             |
+| **4. Al recargar la página (F5)** el recorrido se reconstruye igual.     | ![Recorrido al recargar](Evidencias/entrega-3/mapa-04-al-recargar.png)       |
+| **5. En la lista de rutas** la ruta ya aparece con su recorrido.         | ![Lista con recorrido](Evidencias/entrega-3/mapa-05-lista-con-recorrido.png) |
 
 ## Evidencia de la entrega 2
 
@@ -384,53 +407,53 @@ Capturas del sistema funcionando. Las capturas de la entrega 1 están en el rele
 
 ### Vehículos
 
-| | |
-|---|---|
-| **1. Lista de vehículos** con su estado operativo, búsqueda y filtros. | ![Lista de vehículos](Evidencias/lista%20de%20vehiculos.jpeg) |
-| **2. Errores del formulario**: al enviarlo vacío, cada campo muestra su mensaje. | ![Errores del formulario](Evidencias/errores-formulario.png) |
-| **3. Placa repetida**: no se puede registrar otro vehículo con la placa TLP105. | ![Placa repetida](Evidencias/placa-duplicada.png) |
-| **4. Vehículo TLP105 registrado** y consultado en su detalle. | ![Vehículo registrado](Evidencias/vehiculo-registrado.png) |
-| **5. Editar**: se cambió la capacidad de 9 a 10 toneladas. | ![Vehículo editado](Evidencias/edicion-guardada.png) |
-| **6. Desactivar**: el vehículo no se borra, queda marcado como desactivado. | ![Vehículo desactivado](Evidencias/vehiculo-desactivado.png) |
+|                                                                                  |                                                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **1. Lista de vehículos** con su estado operativo, búsqueda y filtros.           | ![Lista de vehículos](Evidencias/lista%20de%20vehiculos.jpeg) |
+| **2. Errores del formulario**: al enviarlo vacío, cada campo muestra su mensaje. | ![Errores del formulario](Evidencias/errores-formulario.png)  |
+| **3. Placa repetida**: no se puede registrar otro vehículo con la placa TLP105.  | ![Placa repetida](Evidencias/placa-duplicada.png)             |
+| **4. Vehículo TLP105 registrado** y consultado en su detalle.                    | ![Vehículo registrado](Evidencias/vehiculo-registrado.png)    |
+| **5. Editar**: se cambió la capacidad de 9 a 10 toneladas.                       | ![Vehículo editado](Evidencias/edicion-guardada.png)          |
+| **6. Desactivar**: el vehículo no se borra, queda marcado como desactivado.      | ![Vehículo desactivado](Evidencias/vehiculo-desactivado.png)  |
 
 ### Dashboard: los indicadores cambian con los datos
 
-| | |
-|---|---|
-| **1. Antes**: 3 vehículos en la flota, 1 disponible y 1 en mantenimiento. | ![Dashboard antes](Evidencias/dashboard-antes.png) |
+|                                                                                           |                                                                      |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **1. Antes**: 3 vehículos en la flota, 1 disponible y 1 en mantenimiento.                 | ![Dashboard antes](Evidencias/dashboard-antes.png)                   |
 | **2. Después de registrar el vehículo TLP105 (disponible)**: 4 vehículos y 2 disponibles. | ![Dashboard después de registrar](Evidencias/-dashboard-despues.png) |
 
 ### Conductores
 
-| | |
-|---|---|
-| **1. Lista de conductores** con pestañas por estado y búsqueda. | ![Lista de conductores](Evidencias/01-lista-conductores.png) |
+|                                                                                  |                                                                             |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **1. Lista de conductores** con pestañas por estado y búsqueda.                  | ![Lista de conductores](Evidencias/01-lista-conductores.png)                |
 | **2. Errores del formulario**: al enviarlo vacío, cada campo muestra su mensaje. | ![Errores del formulario](Evidencias/02-errores-formulario-conductores.png) |
-| **3. Documento repetido.** | ![Documento repetido](Evidencias/03-documento-repetido-conductores.png) |
-| **4. Número de licencia repetido** (también si se escribe en minúsculas). | ![Licencia repetida](Evidencias/04-licencia-repetida-conductores.png) |
-| **5. Conductor registrado** con categoría y vencimiento de la licencia. | ![Conductor registrado](Evidencias/05-registrado-conductores.png) |
-| **6. Editar**: cambio de estado a suspendido. | ![Editar estado](Evidencias/06-editar-estado-conductores.png) |
-| **7. Conductor suspendido.** | ![Conductor suspendido](Evidencias/07-suspendido-conductores.png) |
-| **8. Desactivar** pide confirmación. | ![Confirmar desactivar](Evidencias/08-confirmar-desactivar-conductores.png) |
-| **9. Conductor desactivado**: no se borra, pasa a estado inactivo. | ![Conductor desactivado](Evidencias/09-desactivado-conductores.png) |
-| **10. Pestaña de desactivados.** | ![Pestaña desactivados](Evidencias/10-pestana-desactivados-conductores.png) |
-| **11. Pestaña de activos.** | ![Pestaña activos](Evidencias/11-pestana-activos-conductores.png) |
-| **12. Dashboard** con el total de conductores y los activos. | ![Dashboard de conductores](Evidencias/12-dashboard-conductores.png) |
+| **3. Documento repetido.**                                                       | ![Documento repetido](Evidencias/03-documento-repetido-conductores.png)     |
+| **4. Número de licencia repetido** (también si se escribe en minúsculas).        | ![Licencia repetida](Evidencias/04-licencia-repetida-conductores.png)       |
+| **5. Conductor registrado** con categoría y vencimiento de la licencia.          | ![Conductor registrado](Evidencias/05-registrado-conductores.png)           |
+| **6. Editar**: cambio de estado a suspendido.                                    | ![Editar estado](Evidencias/06-editar-estado-conductores.png)               |
+| **7. Conductor suspendido.**                                                     | ![Conductor suspendido](Evidencias/07-suspendido-conductores.png)           |
+| **8. Desactivar** pide confirmación.                                             | ![Confirmar desactivar](Evidencias/08-confirmar-desactivar-conductores.png) |
+| **9. Conductor desactivado**: no se borra, pasa a estado inactivo.               | ![Conductor desactivado](Evidencias/09-desactivado-conductores.png)         |
+| **10. Pestaña de desactivados.**                                                 | ![Pestaña desactivados](Evidencias/10-pestana-desactivados-conductores.png) |
+| **11. Pestaña de activos.**                                                      | ![Pestaña activos](Evidencias/11-pestana-activos-conductores.png)           |
+| **12. Dashboard** con el total de conductores y los activos.                     | ![Dashboard de conductores](Evidencias/12-dashboard-conductores.png)        |
 
 ### Login y rutas protegidas
 
-| | |
-|---|---|
-| **1. Un usuario que no es administrador no puede entrar.** | ![Usuario sin permisos](Evidencias/01-acceso-login-usuario-sin-permisos.png) |
-| **2. El administrador entra al panel.** | ![Login del administrador](Evidencias/02-acceso-login-administrador.png) |
-| **3. Sin sesión (o con un token falso) las rutas del panel responden 401.** | ![Rutas protegidas](Evidencias/03-acceso-rutas-protegidas-sin-sesion.png) |
+|                                                                             |                                                                              |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **1. Un usuario que no es administrador no puede entrar.**                  | ![Usuario sin permisos](Evidencias/01-acceso-login-usuario-sin-permisos.png) |
+| **2. El administrador entra al panel.**                                     | ![Login del administrador](Evidencias/02-acceso-login-administrador.png)     |
+| **3. Sin sesión (o con un token falso) las rutas del panel responden 401.** | ![Rutas protegidas](Evidencias/03-acceso-rutas-protegidas-sin-sesion.png)    |
 
 ### Base de datos y pruebas automáticas
 
-| | |
-|---|---|
+|                                                                        |                                                                             |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | **1. Las 6 migraciones funcionan en una base de datos nueva y vacía.** | ![Migraciones en base limpia](Evidencias/01-BD-migraciones-base-limpia.png) |
-| **2. Las 21 pruebas automáticas del backend pasan** (`npm test`). | ![Pruebas automáticas](Evidencias/02-BD-pruebas-automaticas.png) |
+| **2. Las 21 pruebas automáticas del backend pasan** (`npm test`).      | ![Pruebas automáticas](Evidencias/02-BD-pruebas-automaticas.png)            |
 
 ## Evidencia de funcionamiento
 
@@ -444,11 +467,11 @@ Las capturas de la entrega 2 están en [Evidencia de la entrega 2](#evidencia-de
 
 La aplicación está publicada con servicios gratuitos. El backend, los controladores y las migraciones son propios (están en este repositorio); en la nube solo se aloja.
 
-| Parte | Servicio | Dirección |
-|---|---|---|
-| Frontend (React) | **Vercel** | https://tura-limpia-equipo3.vercel.app |
+| Parte                    | Servicio                              | Dirección                                |
+| ------------------------ | ------------------------------------- | ---------------------------------------- |
+| Frontend (React)         | **Vercel**                            | https://tura-limpia-equipo3.vercel.app   |
 | Backend (Node + Express) | **Render** (Web Service, plan gratis) | https://tura-limpia-equipo3.onrender.com |
-| Base de datos | **Neon** (PostgreSQL alojado) | Solo la usa el backend |
+| Base de datos            | **Neon** (PostgreSQL alojado)         | Solo la usa el backend                   |
 
 **Cómo está configurado**
 
