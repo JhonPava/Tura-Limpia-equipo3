@@ -24,9 +24,10 @@ const hoy = () => new Date().toLocaleDateString('es-CO', { weekday: 'long', day:
 /**
  * Panel principal del administrador.
  *
- * Pide dos cosas al backend al mismo tiempo:
- *   - GET /api/dashboard   → indicadores de vehículos y conductores, y los módulos con su total.
+ * Pide tres cosas al backend al mismo tiempo:
+ *   - GET /api/dashboard   → indicadores de vehículos, conductores y rutas, y los módulos con su total.
  *   - GET /api/conductores → para avisar qué licencias están vencidas o por vencer.
+ *   - GET /api/rutas       → para contar las rutas que aún no tienen el recorrido dibujado.
  * Se vuelve a pedir al regresar a la pestaña del navegador o con el botón "Actualizar",
  * así los números siempre muestran lo último que hay en la base de datos.
  */
@@ -34,20 +35,24 @@ export default function Dashboard() {
   const { usuario } = useAuth();
   const [datos, setDatos] = useState(null);
   const [conductores, setConductores] = useState(null);
+  const [rutas, setRutas] = useState(null);
   const [error, setError] = useState('');
   const [actualizando, setActualizando] = useState(false);
 
   const cargar = useCallback(async () => {
     setActualizando(true);
-    const [panel, lista] = await Promise.allSettled([api('/api/dashboard'), api('/api/conductores')]);
+    const [panel, lista, listaRutas] = await Promise.allSettled([
+      api('/api/dashboard'), api('/api/conductores'), api('/api/rutas'),
+    ]);
     if (panel.status === 'fulfilled') {
       setDatos(panel.value);
       setError('');
     } else {
       setError(panel.reason.message);
     }
-    // Si falla solo la lista de conductores, el panel se muestra igual, sin el aviso de licencias.
+    // Si falla una de las listas, el panel se muestra igual, solo sin ese dato.
     if (lista.status === 'fulfilled') setConductores(lista.value.conductores);
+    if (listaRutas.status === 'fulfilled') setRutas(listaRutas.value.rutas);
     setActualizando(false);
   }, []);
 
@@ -82,7 +87,12 @@ export default function Dashboard() {
       {!datos && !error && <PanelCargando />}
 
       {datos?.vehiculos && datos?.conductores && (
-        <Indicadores vehiculos={datos.vehiculos} conductores={datos.conductores} />
+        <Indicadores
+          vehiculos={datos.vehiculos}
+          conductores={datos.conductores}
+          rutas={datos.rutas}
+          sinRecorrido={rutas ? rutas.filter((r) => !r.tieneTrazado).length : null}
+        />
       )}
 
       {conductores && <AvisosLicencias conductores={conductores} />}

@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
 import { AlertaError, AlertaExito } from '../../components/Formulario.jsx';
 import Confirmar from '../../components/Confirmar.jsx';
-import { EstadoRuta, TIPOS_SERVICIO, formatoFechaHora, textoRecorrido } from './rutasInfo.jsx';
+import { EstadoRuta, TIPOS_SERVICIO } from './rutasInfo.jsx';
+import RecorridoRuta from './recorrido/RecorridoRuta.jsx';
 import '../vehiculos/Vehiculos.css';
 import './Rutas.css';
 
@@ -114,18 +115,7 @@ export default function DetalleRuta() {
             </div>
           </section>
 
-          <section className="recorrido-tarjeta" id="recorrido" aria-label="Recorrido de la ruta">
-            <h2>Recorrido</h2>
-            {ruta.tieneTrazado ? (
-              <p className="texto-suave">
-                El recorrido tiene {textoRecorrido(ruta)}. Se actualizó el {formatoFechaHora(ruta.trazadoActualizadoEn)}
-              </p>
-            ) : (
-              <p className="texto-suave">
-                Esta ruta todavía no tiene el recorrido trazado. Sin recorrido no se puede programar.
-              </p>
-            )}
-          </section>
+          <RecorridoRuta ruta={ruta} onCambio={setRuta} />
 
           <Confirmar
             abierto={preguntando}

@@ -1,0 +1,60 @@
+/* Sección "Recorrido" del detalle de la ruta y el mapa (Leaflet). */
+
+.recorrido-tarjeta { transition: border-color 0.2s, box-shadow 0.2s; }
+.recorrido-editando { border-color: var(--verde); box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.08); }
+
+.recorrido-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.recorrido-botones { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.recorrido-datos { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; color: var(--texto-suave); font-size: 14px; }
+.recorrido-datos strong { color: var(--texto); font-variant-numeric: tabular-nums; }
+.recorrido-dibujando { color: var(--verde); font-weight: 600; }
+
+/* Barra de herramientas mientras se dibuja */
+.recorrido-herramientas {
+  display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding: 12px 14px;
+  background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px;
+}
+.recorrido-ayuda { margin: 0; font-size: 14px; color: var(--verde-oscuro); }
+.recorrido-acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.recorrido-acciones .boton { padding: 8px 14px; font-size: 14px; }
+.recorrido-separador { flex: 1; }
+
+/* Mapa */
+.mapa-contenedor { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--borde); }
+.mapa { height: 420px; width: 100%; background: #e9efed; font: inherit; }
+.mapa-editable { cursor: crosshair; }
+.mapa-editable .leaflet-grab { cursor: crosshair; }
+.mapa .leaflet-control-attribution { font-size: 11px; }
+
+/* Marcadores: A (inicio), B (final) y puntos intermedios */
+.pin {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  border: 3px solid #fff; box-shadow: 0 2px 8px rgba(16, 32, 30, 0.35);
+  color: #fff; font: 800 13px/1 system-ui, sans-serif;
+}
+.pin-inicio { background: #12b76a; }
+.pin-fin { background: #d92d20; }
+.pin-punto { width: 16px; height: 16px; border-width: 3px; background: #0f766e; box-shadow: 0 1px 4px rgba(16, 32, 30, 0.35); }
+.mapa-editable .pin { cursor: grab; transition: transform 0.12s; }
+.mapa-editable .pin:hover { transform: scale(1.15); }
+
+/* Nota flotante (punto fuera de la zona, límite de puntos) */
+.mapa-nota {
+  position: absolute; z-index: 500; top: 12px; left: 12px; right: 12px; width: fit-content; margin: 0 auto;
+  padding: 8px 14px; border-radius: 999px;
+  background: #101f1d; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+/* Aviso encima del mapa cuando la ruta aún no tiene recorrido */
+.mapa-vacio {
+  position: absolute; z-index: 500; inset: auto 16px 16px 16px; display: flex; flex-direction: column; gap: 2px;
+  padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(4px);
+  border: 1px solid #fedf89; box-shadow: 0 6px 18px rgba(16, 32, 30, 0.12); font-size: 14px;
+}
+.mapa-vacio span { color: var(--texto-suave); }
+
+@media (max-width: 640px) {
+  .mapa { height: 340px; }
+  .recorrido-separador { display: none; }
+}
