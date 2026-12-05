@@ -1,4 +1,4 @@
-# Ejemplos de la API de Tura Limpia (entrega 2)
+# Ejemplos de la API de Tura Limpia (entrega 3)
 #
 # Cómo usarlo:
 # 1. Instala en VS Code la extensión "REST Client" (de Huachao Mao).
@@ -51,7 +51,7 @@ GET {{base}}/api/vehiculos
 
 ########## DASHBOARD ##########
 
-### Indicadores: vehículos (total, disponibles, mantenimiento) y conductores (total, activos)
+### Indicadores: vehículos, conductores y rutas (total, activas, suspendidas)
 GET {{base}}/api/dashboard
 Authorization: Bearer {{token}}
 
@@ -220,6 +220,119 @@ Content-Type: application/json
   "numLicencia": "Z9-5550001",
   "categoriaLicencia": "Z9",
   "vencimientoLicencia": "2028-01-31"
+}
+
+
+########## BARRIOS (entrega 3) ##########
+
+### Listar barrios activos (con cuántas rutas pasan por cada uno)
+GET {{base}}/api/barrios
+Authorization: Bearer {{token}}
+
+### Buscar por nombre o comuna
+GET {{base}}/api/barrios?buscar=centro
+Authorization: Bearer {{token}}
+
+### Registrar un barrio
+# @name nuevoBarrio
+POST {{base}}/api/barrios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "San Antonio",
+  "comuna": "Comuna 3"
+}
+
+### Editar el barrio recién registrado
+PUT {{base}}/api/barrios/{{nuevoBarrio.response.body.barrio.idBarrio}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "San Antonio",
+  "comuna": "Comuna 4",
+  "estado": "ACTIVO"
+}
+
+### Error: barrio repetido (aunque cambien las mayúsculas) -> 409 BARRIO_DUPLICADO
+POST {{base}}/api/barrios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "centro"
+}
+
+
+########## RUTAS (entrega 3) ##########
+
+### Listar rutas (con sus barrios, si tienen recorrido y su estado)
+GET {{base}}/api/rutas
+Authorization: Bearer {{token}}
+
+### Filtrar: rutas de barrido suspendidas
+GET {{base}}/api/rutas?tipoServicio=BARRIDO&estado=SUSPENDIDA
+Authorization: Bearer {{token}}
+
+### Consultar una ruta con su trazado completo
+GET {{base}}/api/rutas/1
+Authorization: Bearer {{token}}
+
+### Crear una ruta con sus barrios en el orden del recorrido (San Antonio y Centro)
+# @name nuevaRuta
+POST {{base}}/api/rutas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Recolección San Antonio",
+  "descripcion": "Recolección domiciliaria en San Antonio y el Centro.",
+  "tipoServicio": "RECOLECCION",
+  "barrios": [{{nuevoBarrio.response.body.barrio.idBarrio}}, 1]
+}
+
+### Guardar el recorrido dibujado en el mapa (puntos [longitud, latitud])
+PUT {{base}}/api/rutas/{{nuevaRuta.response.body.ruta.idRuta}}/trazado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "trazado": {
+    "type": "LineString",
+    "coordinates": [[-77.0705, 3.8879], [-77.0682, 3.8891], [-77.0651, 3.8884]]
+  }
+}
+
+### Suspender la ruta
+PATCH {{base}}/api/rutas/{{nuevaRuta.response.body.ruta.idRuta}}/suspender
+Authorization: Bearer {{token}}
+
+### Volver a activar la ruta
+PATCH {{base}}/api/rutas/{{nuevaRuta.response.body.ruta.idRuta}}/activar
+Authorization: Bearer {{token}}
+
+### Error: un punto fuera de Buenaventura (Bogotá) -> 400
+PUT {{base}}/api/rutas/{{nuevaRuta.response.body.ruta.idRuta}}/trazado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "trazado": {
+    "type": "LineString",
+    "coordinates": [[-77.0705, 3.8879], [-74.0817, 4.6097]]
+  }
+}
+
+### Error: nombre de ruta repetido -> 409 RUTA_DUPLICADA
+POST {{base}}/api/rutas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Barrido Centro y Puertos",
+  "descripcion": "Repetida",
+  "tipoServicio": "BARRIDO"
 }
 
 

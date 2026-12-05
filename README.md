@@ -6,6 +6,38 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 
 ---
 
+## Entrega 3 · Rutas, mapa y URL pública
+
+| | |
+|---|---|
+| **Equipo** | EMPRESA 3 |
+| **Aplicación (URL pública)** | https://tura-limpia-equipo3.vercel.app |
+| **Backend (URL pública)** | https://tura-limpia-equipo3.onrender.com · [estado del servicio](https://tura-limpia-equipo3.onrender.com/api/health) |
+| **Repositorio** | https://github.com/JhonPava/Tura-Limpia-equipo3 |
+| **Release semana-3** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-3 |
+| **Evidencia de funcionamiento** | [Capturas de la entrega 3](#evidencia-de-la-entrega-3) |
+| **Correcciones de la entrega 2** | [Listado de correcciones](#correcciones-de-la-entrega-2) |
+| **Instrucciones de verificación** | [Verificar la entrega 3 en la URL pública](#instrucciones-para-verificar-la-entrega-3) |
+| **Documentación** | [API](docs/API.md) · [ejemplos para probarla](docs/ejemplos-api.http) · [base de datos](docs/base-de-datos.md) · [pruebas automáticas](docs/pruebas.md) |
+
+**Credenciales:** las del administrador de la versión pública se entregan por Teams; no se publican en el repositorio.
+
+**Qué incluye:** barrios o sectores (registrar, listar, buscar y editar); rutas de recolección y barrido con nombre, descripción, tipo de servicio, estado y los barrios que recorren en orden; mapa de Buenaventura (Leaflet + OpenStreetMap) para dibujar el recorrido de cada ruta del inicio al final, guardarlo y reconstruirlo al consultarla; suspender y activar rutas; e indicadores de rutas en el dashboard (total, activas y suspendidas). Todo funciona en la URL pública, con la base de datos PostgreSQL alojada en Neon.
+
+### Instrucciones para verificar la entrega 3
+
+1. Abre **https://tura-limpia-equipo3.vercel.app**. Si el backend estaba sin uso, la primera respuesta puede tardar cerca de un minuto (el plan gratis de Render lo pone en pausa); después va normal.
+2. Inicia sesión con las credenciales de producción (enviadas por Teams).
+3. **Dashboard:** la tarjeta de rutas muestra el total, las activas y las suspendidas; desde ahí se entra al módulo de rutas.
+4. **Rutas → Barrios → Registrar barrio:** registra uno nuevo. Si repites un nombre que ya existe en la misma comuna (por ejemplo, "Centro"), aparece el aviso de barrio repetido.
+5. **Rutas → Crear ruta:** envía el formulario vacío y aparece un mensaje debajo de cada campo. Luego crea una ruta con nombre, descripción, tipo de servicio y dos o tres barrios (se pueden subir, bajar o quitar para dejar el orden del recorrido).
+6. En el detalle de la ruta, en **Recorrido**, marca en el mapa los puntos del recorrido del inicio al final y guárdalo. **Recarga la página (F5):** el recorrido se reconstruye igual.
+7. **Suspende** la ruta (pide confirmación) y vuelve al dashboard: sube el número de suspendidas. **Actívala** otra vez y el número vuelve.
+8. Recarga, cierra sesión y vuelve a entrar: todo lo que registraste sigue ahí, porque se guarda en la base de datos en la nube.
+9. **Backend en local:** `npm test` ejecuta las 49 pruebas automáticas, incluido el flujo completo de rutas y barrios ([qué revisa cada una](docs/pruebas.md)).
+
+---
+
 ## Entrega 2 · Vehículos, conductores y dashboard
 
 | | |
@@ -408,11 +440,20 @@ Las capturas de la entrega 2 están en [Evidencia de la entrega 2](#evidencia-de
 
 ---
 
-## Despliegue (obligatorio desde la entrega 3; recomendado desde ya)
+## Despliegue
 
-Una opción gratuita:
+La aplicación está publicada con servicios gratuitos. El backend, los controladores y las migraciones son propios (están en este repositorio); en la nube solo se aloja.
 
-- **Base de datos:** una instancia de PostgreSQL administrada (por ejemplo, Render PostgreSQL o Railway PostgreSQL). Copia su URL en `DATABASE_URL` y pon `DATABASE_SSL=true`.
-- **Backend (Render → Web Service):** directorio raíz `backend`, build `npm install && npm run db:migrate`, start `npm start`. Configura las variables de entorno en el panel. Luego, una sola vez, ejecuta `npm run create-admin` desde la *Shell* de Render.
-- **Frontend (Vercel):** directorio raíz `frontend`, variable `VITE_API_URL` = URL pública del backend. El archivo `vercel.json` ya hace que las rutas de React funcionen al recargar.
-- Agrega la URL de Vercel a `CORS_ORIGIN` en el backend.
+| Parte | Servicio | Dirección |
+|---|---|---|
+| Frontend (React) | **Vercel** | https://tura-limpia-equipo3.vercel.app |
+| Backend (Node + Express) | **Render** (Web Service, plan gratis) | https://tura-limpia-equipo3.onrender.com |
+| Base de datos | **Neon** (PostgreSQL alojado) | Solo la usa el backend |
+
+**Cómo está configurado**
+
+- **Render:** directorio raíz `backend`; build `npm ci && npm run db:migrate` (así cada versión nueva aplica sus migraciones); inicio `npm start`. Los datos de prueba se cargaron **una sola vez**, en el primer despliegue.
+- **Vercel:** directorio raíz `frontend`, preset Vite, variable `VITE_API_URL` con la URL del backend. El archivo `vercel.json` hace que las rutas de React funcionen al recargar.
+- **Variables secretas** (`DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`) configuradas en el panel de Render, **nunca en GitHub**. `CORS_ORIGIN` tiene la URL exacta de Vercel (sin barra al final), para que el backend solo acepte peticiones de la aplicación.
+- **Actualizaciones automáticas:** cada vez que se une un Pull Request a `main`, Render y Vercel vuelven a publicar la aplicación.
+- **Plan gratis de Render:** si nadie usa el backend durante 15 minutos se pone en pausa, y la primera petición después tarda cerca de un minuto en responder.
