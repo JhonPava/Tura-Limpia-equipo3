@@ -6,6 +6,7 @@ const authRoutes = require('./routes/auth');
 const dashboardRoutes = require('./routes/dashboard');
 const conductoresRoutes = require('./routes/conductores');
 const vehiculosRoutes = require('./routes/vehiculos');
+const rutasRoutes = require('./routes/rutas');
 const { errorHandler, notFoundHandler } = require('./middleware/errors');
 const knex = require('./db');
 
@@ -30,6 +31,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/conductores', conductoresRoutes);
 app.use('/api/vehiculos', vehiculosRoutes);
+app.use('/api/rutas', rutasRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
