@@ -7,5 +7,5 @@ export const MODULOS_INFO = {
   vehiculos: { Icono: IconoVehiculo, descripcion: 'Flota, estados operativos y disponibilidad.' },
   conductores: { Icono: IconoConductor, descripcion: 'Personal, licencias y estado.' },
   rutas: { Icono: IconoRuta, descripcion: 'Recorridos en el mapa, barrios y estado.' },
-  programacion: { Icono: IconoCalendario, entrega: 4, descripcion: 'Turnos y programación del servicio.' },
+  programacion: { Icono: IconoCalendario, descripcion: 'Turnos y programación del servicio.' },
 };

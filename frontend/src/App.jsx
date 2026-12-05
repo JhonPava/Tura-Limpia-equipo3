@@ -3,7 +3,6 @@ import RutaProtegida from './auth/RutaProtegida.jsx';
 import Panel from './components/Panel.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/dashboard/Dashboard.jsx';
-import ModuloPendiente from './pages/ModuloPendiente.jsx';
 import ListaVehiculos from './pages/vehiculos/ListaVehiculos.jsx';
 import FormularioVehiculo from './pages/vehiculos/FormularioVehiculo.jsx';
 import DetalleVehiculo from './pages/vehiculos/DetalleVehiculo.jsx';
@@ -15,6 +14,11 @@ import FormularioRuta from './pages/rutas/FormularioRuta.jsx';
 import DetalleRuta from './pages/rutas/DetalleRuta.jsx';
 import ListaBarrios from './pages/barrios/ListaBarrios.jsx';
 import FormularioBarrio from './pages/barrios/FormularioBarrio.jsx';
+import ListaProgramaciones from './pages/programacion/ListaProgramaciones.jsx';
+import FormularioProgramacion from './pages/programacion/FormularioProgramacion.jsx';
+import DetalleProgramacion from './pages/programacion/DetalleProgramacion.jsx';
+import ListaTurnos from './pages/turnos/ListaTurnos.jsx';
+import FormularioTurno from './pages/turnos/FormularioTurno.jsx';
 
 export default function App() {
   return (
@@ -40,7 +44,13 @@ export default function App() {
           <Route path="/barrios" element={<ListaBarrios />} />
           <Route path="/barrios/nuevo" element={<FormularioBarrio />} />
           <Route path="/barrios/:id/editar" element={<FormularioBarrio />} />
-          <Route path="/programacion" element={<ModuloPendiente clave="programacion" nombre="Programación" />} />
+          <Route path="/turnos" element={<ListaTurnos />} />
+          <Route path="/turnos/nuevo" element={<FormularioTurno />} />
+          <Route path="/turnos/:id/editar" element={<FormularioTurno />} />
+          <Route path="/programacion" element={<ListaProgramaciones />} />
+          <Route path="/programacion/nueva" element={<FormularioProgramacion />} />
+          <Route path="/programacion/:id" element={<DetalleProgramacion />} />
+          <Route path="/programacion/:id/editar" element={<FormularioProgramacion />} />
         </Route>
       </Route>
 
