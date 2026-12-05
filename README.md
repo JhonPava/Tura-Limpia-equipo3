@@ -416,6 +416,31 @@ Capturas tomadas en la **versión pública**: https://tura-limpia-equipo3.vercel
 | **4. Al recargar la página (F5)** el recorrido se reconstruye igual.     | ![Recorrido al recargar](Evidencias/entrega-3/mapa-04-al-recargar.png)       |
 | **5. En la lista de rutas** la ruta ya aparece con su recorrido.         | ![Lista con recorrido](Evidencias/entrega-3/mapa-05-lista-con-recorrido.png) |
 
+### Barrios
+
+| | |
+|---|---|
+| **1. Lista de barrios** con su comuna, cuántas rutas pasan por cada uno y su estado. | ![Lista de barrios](Evidencias/entrega-3/barrios-01-lista.png) |
+| **2. Registrar barrio.** | ![Registrar barrio](Evidencias/entrega-3/barrios-02-registrar.png) |
+| **3. Barrio repetido**: no se puede registrar dos veces el mismo barrio en la misma comuna. | ![Barrio repetido](Evidencias/entrega-3/barrios-03-repetido.png) |
+| **4. Editar barrio** (nombre, comuna y estado). | ![Editar barrio](Evidencias/entrega-3/barrios-04-editar.png) |
+
+### Dashboard con rutas
+
+| | |
+|---|---|
+| **1. Indicadores de rutas**: total, activas y suspendidas, con acceso al módulo de rutas. | ![Dashboard con rutas](Evidencias/entrega-3/dashboard-01-rutas.png) |
+| **2. Después de suspender una ruta**: sube el número de suspendidas y baja el de activas. | ![Dashboard después de suspender](Evidencias/entrega-3/dashboard-02-despues-de-suspender.png) |
+
+### Versión pública
+
+| | |
+|---|---|
+| **1. El backend publicado responde** y está conectado a la base de datos. | ![Estado del backend](Evidencias/entrega-3/despliegue-01-health.png) |
+| **2. Login en la URL pública** con el administrador de producción. | ![Login en producción](Evidencias/entrega-3/despliegue-02-login-produccion.png) |
+| **3. Los datos se conservan**: después de recargar y volver a iniciar sesión, siguen las rutas y barrios registrados. | ![Datos al recargar](Evidencias/entrega-3/despliegue-03-datos-al-recargar.png) |
+| **4. Sin secretos en GitHub**: no hay archivos `.env` ni contraseñas de producción en el repositorio. | ![Sin secretos](Evidencias/entrega-3/despliegue-04-sin-secretos.png) |
+
 ## Evidencia de la entrega 2
 
 Capturas del sistema funcionando. Las capturas de la entrega 1 están en el release `semana-1` (ver [Evidencia de funcionamiento](#evidencia-de-funcionamiento)).
