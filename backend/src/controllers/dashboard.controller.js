@@ -6,6 +6,7 @@ const knex = require('../db');
  *
  * - Vehículos: solo cuentan los que no están desactivados (activo = true).
  * - Conductores: el total incluye a todos los registrados; "activos" son los de estado ACTIVO.
+ * - Rutas: no cuentan las dadas de baja (INACTIVA); se separan activas y suspendidas.
  */
 async function contarVehiculos() {
   const fila = await knex('vehiculo')
@@ -38,12 +39,29 @@ async function contarConductores() {
   };
 }
 
+async function contarRutas() {
+  const fila = await knex('macroruta')
+    .whereNot('estado', 'INACTIVA')
+    .select(
+      knex.raw('count(*) as total'),
+      knex.raw("count(*) filter (where estado = 'ACTIVA') as activas"),
+      knex.raw("count(*) filter (where estado = 'SUSPENDIDA') as suspendidas"),
+    )
+    .first();
+
+  return {
+    total: Number(fila.total),
+    activas: Number(fila.activas),
+    suspendidas: Number(fila.suspendidas),
+  };
+}
+
 async function obtenerDashboard(req, res, next) {
   try {
     const [vehiculos, conductores, rutas, programacion] = await Promise.all([
       contarVehiculos(),
       contarConductores(),
-      knex('macroruta').count('* as total').first(),
+      contarRutas(),
       knex('programacion_ruta').count('* as total').first(),
     ]);
 
@@ -51,10 +69,11 @@ async function obtenerDashboard(req, res, next) {
       usuario: req.usuario,
       vehiculos,
       conductores,
+      rutas,
       modulos: [
         { nombre: 'Vehículos', ruta: '/vehiculos', total: vehiculos.total },
         { nombre: 'Conductores', ruta: '/conductores', total: conductores.total },
-        { nombre: 'Rutas', ruta: '/rutas', total: Number(rutas.total) },
+        { nombre: 'Rutas', ruta: '/rutas', total: rutas.total },
         { nombre: 'Programación', ruta: '/programacion', total: Number(programacion.total) },
       ],
     });
