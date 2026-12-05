@@ -58,3 +58,29 @@
   .mapa { height: 340px; }
   .recorrido-separador { display: none; }
 }
+
+/* Fila de ayuda + interruptor "Seguir las calles" */
+.recorrido-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.interruptor {
+  display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;
+  font-size: 14px; font-weight: 600; color: var(--verde-oscuro); white-space: nowrap;
+}
+.interruptor input { position: absolute; opacity: 0; pointer-events: none; }
+.interruptor-pista {
+  position: relative; width: 38px; height: 22px; border-radius: 999px; background: #c7d2cf; transition: background 0.2s;
+}
+.interruptor-pista::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(16, 32, 30, 0.3); transition: transform 0.2s;
+}
+.interruptor input:checked + .interruptor-pista { background: var(--verde); }
+.interruptor input:checked + .interruptor-pista::after { transform: translateX(16px); }
+.interruptor input:focus-visible + .interruptor-pista { outline: 2px solid #99f6e4; outline-offset: 2px; }
+
+/* Mientras se calcula el camino, el mapa no recibe clics nuevos */
+.mapa-calculando .mapa { cursor: progress; }
+.mapa-calculando .mapa .leaflet-grab, .mapa-calculando .mapa .pin { cursor: progress; }
+
+@media (prefers-reduced-motion: reduce) {
+  .interruptor-pista, .interruptor-pista::after { transition: none; }
+}

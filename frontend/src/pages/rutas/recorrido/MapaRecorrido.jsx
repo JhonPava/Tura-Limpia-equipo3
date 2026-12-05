@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { CENTRO_BUENAVENTURA, ZOOM_INICIAL } from './geo.js';
@@ -20,14 +20,17 @@ const ICONO_PUNTO = L.divIcon({ className: '', html: '<span class="pin pin-punto
  * Mapa de OpenStreetMap con el recorrido de una ruta.
  *
  * Props:
- *   puntos      lista de puntos [lat, lng] en orden, del inicio al final.
+ *   linea       lista de puntos [lat, lng] de la línea del recorrido (con todas las curvas de las calles).
+ *   paradas     puntos que marcó la persona: inicio A, intermedios y final B. Al editar se pueden arrastrar.
+ *               Si no se envían, se marcan solo el inicio y el final de la línea.
  *   editable    si es true, se puede hacer clic para agregar puntos, arrastrarlos y quitarlos.
- *   onAgregar(punto)      clic en el mapa (solo si es editable).
- *   onMover(indice, punto) se soltó un punto arrastrado.
- *   onQuitar(indice)       clic derecho sobre un punto.
+ *   onAgregar(punto)       clic en el mapa (solo si es editable).
+ *   onMover(indice, punto) se soltó una parada arrastrada.
+ *   onQuitar(indice)       clic derecho sobre una parada.
  *   encuadre    número que, al cambiar, vuelve a ajustar la vista a todo el recorrido.
  */
-export default function MapaRecorrido({ puntos, editable = false, onAgregar, onMover, onQuitar, encuadre = 0 }) {
+export default function MapaRecorrido({ linea, paradas, editable = false, onAgregar, onMover, onQuitar, encuadre = 0 }) {
+  const marcas = paradas ?? (linea.length > 1 ? [linea[0], linea[linea.length - 1]] : linea);
   return (
     <MapContainer
       center={CENTRO_BUENAVENTURA}
@@ -42,32 +45,23 @@ export default function MapaRecorrido({ puntos, editable = false, onAgregar, onM
       />
 
       {editable && <ClicEnMapa onAgregar={onAgregar} />}
-      <AjustarVista puntos={puntos} encuadre={encuadre} />
+      <AjustarVista puntos={linea.length ? linea : marcas} encuadre={encuadre} />
 
-      {puntos.length > 1 && (
+      {linea.length > 1 && (
         <>
           {/* Borde blanco debajo de la línea para que se lea sobre cualquier calle */}
-          <Polyline positions={puntos} pathOptions={{ color: '#ffffff', weight: 9, opacity: 0.9 }} interactive={false} />
+          <Polyline positions={linea} pathOptions={{ color: '#ffffff', weight: 9, opacity: 0.9 }} interactive={false} />
           <Polyline
-            positions={puntos}
+            positions={linea}
             pathOptions={{ color: '#0f766e', weight: 5, opacity: 0.95, dashArray: editable ? '10 8' : null }}
             interactive={false}
           />
         </>
       )}
 
-      {puntos.map((punto, i) => {
+      {marcas.map((punto, i) => {
         const esInicio = i === 0;
-        const esFin = i === puntos.length - 1 && puntos.length > 1;
-
-        // Al ver la ruta, los puntos del medio son discretos y no se pueden tocar.
-        if (!editable && !esInicio && !esFin) {
-          return (
-            <CircleMarker key={i} center={punto} radius={3}
-              pathOptions={{ color: '#0f766e', fillColor: '#ffffff', fillOpacity: 1, weight: 2 }} interactive={false} />
-          );
-        }
-
+        const esFin = i === marcas.length - 1 && marcas.length > 1;
         return (
           <Marker
             key={`${i}-${punto[0]}-${punto[1]}`}
@@ -84,7 +78,7 @@ export default function MapaRecorrido({ puntos, editable = false, onAgregar, onM
             } : undefined}
           >
             <Tooltip direction="top" offset={[0, -14]}>
-              {esInicio ? 'Inicio' : esFin ? 'Final' : `Punto ${i + 1}`}
+              {esInicio ? 'Inicio' : esFin ? 'Final' : `Parada ${i + 1}`}
             </Tooltip>
           </Marker>
         );
