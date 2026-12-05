@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/auth');
 const dashboardRoutes = require('./routes/dashboard');
+const barriosRoutes = require('./routes/barrios');
 const conductoresRoutes = require('./routes/conductores');
 const vehiculosRoutes = require('./routes/vehiculos');
 const { errorHandler, notFoundHandler } = require('./middleware/errors');
@@ -28,6 +29,7 @@ app.get('/api/health', async (req, res, next) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/barrios', barriosRoutes);
 app.use('/api/conductores', conductoresRoutes);
 app.use('/api/vehiculos', vehiculosRoutes);
 
