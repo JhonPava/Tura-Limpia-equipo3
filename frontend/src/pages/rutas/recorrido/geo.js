@@ -59,3 +59,52 @@ export function textoDistancia(km) {
 export function mismosPuntos(a, b) {
   return a.length === b.length && a.every(([lat, lng], i) => lat === b[i][0] && lng === b[i][1]);
 }
+
+/** Distancia (en grados, aproximada en el plano) del punto p al segmento a–b. Solo sirve para comparar. */
+function distanciaAlSegmento(p, a, b) {
+  const escala = Math.cos((a[0] * Math.PI) / 180); // a esta latitud, un grado de longitud mide menos
+  const [px, py, ax, ay, bx, by] = [p[1] * escala, p[0], a[1] * escala, a[0], b[1] * escala, b[0]];
+  const dx = bx - ax;
+  const dy = by - ay;
+  const largo2 = dx * dx + dy * dy;
+  const t = largo2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / largo2)) : 0;
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+/**
+ * Deja como máximo `maximo` puntos conservando la forma de la línea (idea de Douglas-Peucker):
+ * se quedan el inicio, el final y los puntos que más se apartan de la recta entre sus vecinos,
+ * es decir, las curvas y esquinas; se quitan los que están casi en línea recta.
+ * Con { devolverIndices: true } devuelve las posiciones de los puntos que se quedan.
+ */
+export function simplificar(puntos, maximo, { devolverIndices = false } = {}) {
+  const n = puntos.length;
+  let indices;
+  if (n <= maximo) {
+    indices = puntos.map((_, i) => i);
+  } else {
+    // Cuánto "aporta" cada punto a la forma: lo que se aparta de la recta del tramo donde se eligió.
+    const aporte = new Array(n).fill(-1);
+    const pendientes = [[0, n - 1]];
+    while (pendientes.length) {
+      const [ini, fin] = pendientes.pop();
+      let mayor = -1;
+      let elegido = -1;
+      for (let i = ini + 1; i < fin; i += 1) {
+        const d = distanciaAlSegmento(puntos[i], puntos[ini], puntos[fin]);
+        if (d > mayor) [mayor, elegido] = [d, i];
+      }
+      if (elegido === -1) continue;
+      aporte[elegido] = mayor;
+      pendientes.push([ini, elegido], [elegido, fin]);
+    }
+    const intermedios = aporte
+      .map((valor, i) => [valor, i])
+      .filter(([, i]) => i !== 0 && i !== n - 1)
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, maximo - 2)
+      .map(([, i]) => i);
+    indices = [0, ...intermedios.sort((a, b) => a - b), n - 1];
+  }
+  return devolverIndices ? indices : indices.map((i) => puntos[i]);
+}
