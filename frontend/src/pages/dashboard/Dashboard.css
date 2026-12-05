@@ -15,8 +15,12 @@
 .indicadores-grupo {
   background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 18px 20px 20px;
 }
+.indicadores-grupo-ancho { grid-column: 1 / -1; }
+.indicadores-grupo-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.indicadores-ir { font-size: 13px; font-weight: 600; color: var(--verde); white-space: nowrap; }
+.indicadores-ir:hover { text-decoration: underline; }
 .indicadores-grupo h2 {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px; margin: 0;
   font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--texto-suave);
 }
 .indicadores-grupo h2 svg { width: 18px; height: 18px; color: var(--verde); }
