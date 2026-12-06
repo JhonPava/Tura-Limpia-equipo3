@@ -1,0 +1,30 @@
+/* Ventana (Ventana.jsx): cuadro sobre la página con título y botón de cerrar. */
+
+.ventana {
+  width: min(880px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(16, 32, 30, 0.25); color: var(--texto);
+}
+.ventana[open] { display: flex; flex-direction: column; animation: ventana-entrar 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ventana::backdrop { background: rgba(16, 32, 30, 0.45); backdrop-filter: blur(2px); }
+.ventana[open]::backdrop { animation: ventana-fondo 0.22s ease; }
+
+.ventana-cabecera {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  padding: 18px 20px 14px; border-bottom: 1px solid var(--borde);
+}
+.ventana-cabecera h2 { font-size: 19px; margin: 0; }
+.ventana-subtitulo { margin: 4px 0 0; color: var(--texto-suave); font-size: 14px; }
+.ventana-cerrar {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--texto-suave); font-size: 22px; line-height: 1; cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.ventana-cerrar:hover { background: #eef2f1; color: var(--texto); }
+.ventana-contenido { padding: 16px 20px 20px; overflow: auto; }
+
+@keyframes ventana-entrar { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes ventana-fondo { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ventana[open], .ventana[open]::backdrop { animation: none; }
+}

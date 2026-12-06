@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import './Recorrido.css'; // tamaño del mapa y marcadores A, B y paradas: el mapa los trae consigo
 import { CENTRO_BUENAVENTURA, ZOOM_INICIAL } from './geo.js';
 
 // Marcadores de inicio (A) y fin (B). Son HTML con estilo propio (Recorrido.css),
