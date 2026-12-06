@@ -154,7 +154,7 @@ Devuelve los indicadores del panel. **Se calculan en la base de datos en cada co
   "vehiculos": { "total": 6, "disponibles": 2, "mantenimiento": 2 },
   "conductores": { "total": 4, "activos": 2 },
   "rutas": { "total": 5, "activas": 4, "suspendidas": 1 },
-  "programacion": { "activas": 3, "serviciosHoy": 2 },
+  "programacion": { "activas": 3, "rutasProgramadas": 3, "serviciosHoy": 2 },
   "modulos": [
     { "nombre": "Vehículos", "ruta": "/vehiculos", "total": 6 },
     { "nombre": "Conductores", "ruta": "/conductores", "total": 4 },
@@ -175,6 +175,7 @@ Devuelve los indicadores del panel. **Se calculan en la base de datos en cada co
 | `rutas.activas` | De esas, las que están en estado `ACTIVA` |
 | `rutas.suspendidas` | De esas, las que están en estado `SUSPENDIDA` |
 | `programacion.activas` | Programaciones en estado `ACTIVA` (también es el total del módulo Programación) |
+| `programacion.rutasProgramadas` | Rutas distintas que tienen al menos una programación `ACTIVA` |
 | `programacion.serviciosHoy` | Servicios que salen hoy (fecha de Colombia) |
 
 Los números del ejemplo son los que da la base con los datos de prueba (`npm run db:reset`).

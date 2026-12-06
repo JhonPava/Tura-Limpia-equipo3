@@ -47,6 +47,7 @@ async function contarRutas() {
     .select(
       knex.raw('count(*) as total'),
       knex.raw("count(*) filter (where estado = 'ACTIVA') as activas"),
+      knex.raw("count(distinct id_macroruta) filter (where estado = 'ACTIVA') as rutas_programadas"),
       knex.raw("count(*) filter (where estado = 'SUSPENDIDA') as suspendidas"),
     )
     .first();
@@ -65,12 +66,14 @@ async function contarProgramacion() {
   const fila = await knex('programacion_ruta')
     .select(
       knex.raw("count(*) filter (where estado = 'ACTIVA') as activas"),
+      knex.raw("count(distinct id_macroruta) filter (where estado = 'ACTIVA') as rutas_programadas"),
       knex.raw(`(SELECT count(*) FROM fn_servicios_del_dia(${HOY})) as servicios_hoy`),
     )
     .first();
 
   return {
     activas: Number(fila.activas),
+    rutasProgramadas: Number(fila.rutas_programadas),
     serviciosHoy: Number(fila.servicios_hoy),
   };
 }
