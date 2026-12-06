@@ -1,0 +1,91 @@
+/* Sección "Servicios del día" del dashboard y la ventana del recorrido. */
+
+.servicios {
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+  padding: 20px 22px 22px; margin-bottom: 18px;
+}
+.servicios-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.servicios-cabecera h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin: 0 0 4px; }
+.servicios-cabecera h2::first-letter { text-transform: uppercase; }
+.etiqueta-hoy {
+  padding: 2px 10px; border-radius: 999px; background: var(--verde-claro); color: var(--verde-oscuro);
+  font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+}
+
+.selector-dia { display: flex; align-items: center; gap: 6px; }
+.selector-dia .boton { padding: 8px 12px; font-size: 15px; }
+.selector-dia input[type='date'] { width: 160px; padding: 8px 10px; }
+
+.servicios-filtros { margin-bottom: 12px; }
+.servicios-filtros select { flex: 1 1 180px; min-width: 0; max-width: 100%; } /* un nombre largo no la ensancha */
+
+.servicios-resumen { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 14px; padding: 0; }
+.servicios-resumen li {
+  padding: 6px 12px; border-radius: 999px; background: #f2f6f5; color: var(--texto-suave); font-size: 13px;
+}
+.servicios-resumen strong { color: var(--texto); font-variant-numeric: tabular-nums; }
+
+.servicios-cargando { height: 140px; border-radius: 12px; }
+.servicios .tabla-actualizando { opacity: 0.6; transition: opacity 0.2s; }
+.servicios .vacio-acciones { margin-top: 14px; }
+.tabla-servicios td { vertical-align: middle; }
+.tabla-servicios tbody tr { cursor: default; }
+.servicio-hora { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.celda-sub { display: block; margin-top: 2px; color: var(--texto-suave); font-size: 12px; }
+.servicio-alerta { display: block; margin-top: 4px; color: #b54708; font-size: 12px; font-weight: 600; }
+.placa { font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+.boton-pequeno { padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+
+/* Estados del servicio */
+.estado-servicio-pendiente { background: #eff8ff; color: #175cd3; }
+.estado-servicio-en-curso { background: #ecfdf3; color: #067647; }
+.estado-servicio-terminado { background: #f2f4f7; color: #475467; }
+.estado-servicio-programado { background: #f0fdfa; color: #0f766e; }
+.punto-vivo {
+  display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #12b76a;
+  vertical-align: 1px; animation: latir 1.6s ease-in-out infinite;
+}
+@keyframes latir {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(18, 183, 106, 0.5); }
+  50% { box-shadow: 0 0 0 5px rgba(18, 183, 106, 0); }
+}
+
+/* Ventana del recorrido */
+.servicio-ficha {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; list-style: none; margin: 0 0 14px; padding: 0;
+}
+.servicio-ficha li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; border-radius: 10px; background: #f8faf9; }
+.servicio-ficha span:first-child { font-size: 12px; color: var(--texto-suave); text-transform: uppercase; letter-spacing: 0.04em; }
+.servicio-alertas { margin-bottom: 14px; background: #fffaeb; color: #93370d; border: 1px solid #fedf89; }
+.servicio-alertas ul { margin: 6px 0 0; padding-left: 20px; }
+.servicio-mapa { min-height: 380px; }
+.servicio-mapa .mapa { height: 380px; }
+.servicio-mapa-cargando { height: 380px; border-radius: 0; }
+.servicio-enlaces { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+@media (max-width: 640px) {
+  /* En el celular cada servicio es una tarjeta: horario y estado arriba, ruta, y vehículo y conductor abajo. */
+  .tabla-servicios, .tabla-servicios tbody { display: block; }
+  .tabla-servicios thead { display: none; }
+  .tabla-servicios tr {
+    display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 14px 16px;
+    border-bottom: 1px solid var(--borde);
+  }
+  .tabla-servicios td { display: block; padding: 0; border: 0; }
+  .tabla-servicios .celda-ruta, .tabla-servicios .celda-acciones { grid-column: 1 / -1; }
+  .tabla-servicios .celda-estado { grid-row: 1; grid-column: 2; justify-self: end; }
+  .tabla-servicios .placa, .tabla-servicios .celda-conductor { font-size: 14px; }
+  .tabla-servicios td[data-etiqueta]::before {
+    content: attr(data-etiqueta); display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--texto-suave);
+  }
+  .tabla-servicios .placa { grid-column: 1; }
+  .tabla-servicios .celda-conductor { grid-column: 2; text-align: right; }
+  .tabla-servicios .celda-acciones .boton { width: 100%; margin-top: 4px; }
+  .selector-dia { width: 100%; }
+  .selector-dia input[type='date'] { flex: 1; width: auto; }
+  .servicio-mapa, .servicio-mapa .mapa, .servicio-mapa-cargando { height: 300px; min-height: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .punto-vivo { animation: none; }
+}
