@@ -2,7 +2,7 @@
 
 Sistema web para la gestión de rutas de recolección de residuos en **Buenaventura**: vehículos, conductores, rutas con trazado en mapa y programación del servicio.
 
-**Video de demostración:** [▶ Ver en YouTube](https://youtu.be/-0BWAIYTCYY) (3:28, grabado en la versión pública) · [qué se ve en cada minuto](docs/video-demostracion.md)
+**Video de demostración:** [▶ Ver en YouTube](https://youtu.be/-0BWAIYTCYY) (3:28, grabado en la versión pública) · [qué se ve en cada minuto](docs/video-demostracion.md) · [capturas de la entrega 4](#evidencia-de-la-entrega-4)
 
 Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualización I
 
@@ -388,6 +388,40 @@ Los errores tienen siempre el mismo formato: `{ "error": { "codigo": "...", "men
 | `VITE_API_URL` | URL del backend |
 
 Los archivos `.env` **no se suben a GitHub** (están en `.gitignore`). En la nube se configuran en el panel del proveedor.
+
+---
+
+## Evidencia de la entrega 4
+
+Capturas tomadas en la **versión pública**: https://tura-limpia-equipo3.vercel.app · Video de demostración: [`docs/video-demostracion.md`](docs/video-demostracion.md)
+
+### Turnos
+
+| | |
+|---|---|
+| **1. Lista de turnos** con su horario y cuántas programaciones los usan. | ![Lista de turnos](Evidencias/entrega-4/turnos-01-lista.png) |
+| **2. Crear turno** con hora de inicio y fin. | ![Crear turno](Evidencias/entrega-4/turnos-02-crear.png) |
+| **3. Turno en uso**: no se puede desactivar un turno que usan programaciones activas. | ![Turno en uso](Evidencias/entrega-4/turnos-03-en-uso.png) |
+
+### Programación del servicio
+
+| | |
+|---|---|
+| **1. Lista de programaciones** con ruta, vehículo, conductor, turno, días y vigencia; filtros. | ![Lista de programaciones](Evidencias/entrega-4/programacion-01-lista.png) |
+| **2. Formulario**: rutas suspendidas o sin recorrido, vehículos en mantenimiento y conductores inactivos aparecen deshabilitados con el motivo. | ![Formulario](Evidencias/entrega-4/programacion-02-formulario.png) |
+| **3. Errores del formulario.** | ![Errores](Evidencias/entrega-4/programacion-03-errores.png) |
+| **4. Conflicto**: el vehículo o el conductor ya están programados en el mismo turno y días. | ![Conflicto](Evidencias/entrega-4/programacion-04-conflicto.png) |
+| **5. Programación guardada**, con su detalle. | ![Detalle](Evidencias/entrega-4/programacion-05-detalle.png) |
+| **6. Desactivada**: deja de salir en los servicios del día. | ![Desactivada](Evidencias/entrega-4/programacion-06-desactivada.png) |
+| **7. Cancelada**: queda como historial. | ![Cancelada](Evidencias/entrega-4/programacion-07-cancelada.png) |
+
+### Dashboard final
+
+| | |
+|---|---|
+| **1. Servicios del día**: ruta, conductor, vehículo, horario y estado. | ![Servicios del día](Evidencias/entrega-4/dashboard-01-servicios-del-dia.png) |
+| **2. Filtros** por fecha, ruta, conductor y vehículo. | ![Filtros](Evidencias/entrega-4/dashboard-02-filtros.png) |
+| **3. Desde un servicio se abre el mapa del recorrido.** | ![Mapa desde el dashboard](Evidencias/entrega-4/dashboard-03-mapa-del-recorrido.png) |
 
 ---
 
