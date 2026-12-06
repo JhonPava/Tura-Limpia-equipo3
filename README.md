@@ -8,6 +8,38 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 
 ---
 
+## Entrega 4 · Programación del servicio y cierre
+
+| | |
+|---|---|
+| **Equipo** | EMPRESA 3 |
+| **Aplicación (URL pública)** | https://tura-limpia-equipo3.vercel.app |
+| **Backend (URL pública)** | https://tura-limpia-equipo3.onrender.com · [estado del servicio](https://tura-limpia-equipo3.onrender.com/api/health) |
+| **Repositorio** | https://github.com/JhonPava/Tura-Limpia-equipo3 |
+| **Release semana-4** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-4 |
+| **Video de demostración** | [Ver el video](docs/video-demostracion.md) |
+| **Evidencia de funcionamiento** | [Capturas de la entrega 4](#evidencia-de-la-entrega-4) |
+| **Funcionalidades, limitaciones y trabajo pendiente** | [`docs/estado-final.md`](docs/estado-final.md) |
+| **Instrucciones de verificación** | [Verificar la entrega 4 en la URL pública](#instrucciones-para-verificar-la-entrega-4) |
+| **Documentación** | [API](docs/API.md) · [ejemplos para probarla](docs/ejemplos-api.http) · [base de datos](docs/base-de-datos.md) · [pruebas automáticas](docs/pruebas.md) · [arquitectura](#arquitectura) |
+
+**Credenciales:** las del administrador de la versión pública se entregan por Teams; no se publican en el repositorio.
+
+**Qué incluye:** turnos con hora de inicio y fin (también de noche); programación del servicio con ruta, vehículo, conductor, turno, fechas y días de la semana; validaciones (no se programan rutas suspendidas o sin recorrido, vehículos desactivados o en mantenimiento, ni conductores inactivos o con la licencia vencida); advertencia de conflictos cuando un vehículo o un conductor ya está ocupado en el mismo turno y días; editar, desactivar, volver a activar y cancelar programaciones; y un dashboard final con los servicios del día (ruta, conductor, vehículo, horario y estado), filtros por fecha, ruta, conductor y vehículo, y acceso al mapa del recorrido.
+
+### Instrucciones para verificar la entrega 4
+
+1. Abre **https://tura-limpia-equipo3.vercel.app** e inicia sesión con las credenciales de producción (enviadas por Teams). Si el backend estaba sin uso, la primera respuesta puede tardar cerca de un minuto.
+2. **Programación → Turnos → Crear turno:** crea uno con hora de inicio y fin. Si intentas desactivar el turno MAÑANA, no te deja porque lo usan programaciones activas.
+3. **Programación → Programar ruta:** las rutas suspendidas o sin recorrido, los vehículos en mantenimiento y los conductores inactivos aparecen deshabilitados, con el motivo. Programa una ruta con vehículo, conductor, turno, fecha de inicio y días.
+4. Programa otra ruta con **el mismo vehículo o conductor, el mismo turno y un día en común**: aparece la advertencia de conflicto con la programación que choca. Puedes cambiar los datos o guardar de todos modos.
+5. En el detalle de la programación: **edita**, **desactiva** (deja de salir en los servicios del día), **actívala** otra vez y **cancélala** (queda como historial).
+6. **Dashboard:** la tabla de servicios del día muestra ruta, conductor, vehículo, horario y estado. Cambia la fecha (por ejemplo, el martes 15 de diciembre de 2026) y usa los filtros por ruta, conductor y vehículo. Desde un servicio se abre el mapa del recorrido.
+7. Recarga la página, cierra sesión y vuelve a entrar: todo sigue guardado en la base de datos en la nube.
+8. **Backend en local:** `npm test` ejecuta las 81 pruebas automáticas, incluidos los flujos completos de rutas y de programación ([qué revisa cada una](docs/pruebas.md)).
+
+---
+
 ## Entrega 3 · Rutas, mapa y URL pública
 
 |                                   |                                                                                                                                                         |
@@ -113,6 +145,36 @@ Observaciones de la primera revisión y lo que se hizo para atenderlas.
 | Jhon Fernando Pava Gonzalez     | [@JhonPava](https://github.com/JhonPava)                                 | Frontend                |
 | Duvan Andres Delgado Vergara    | [@Duvan-Vergara1](https://github.com/Duvan-Vergara1)                     | Frontend                |
 
+## Arquitectura
+
+```
+ Navegador (administrador)
+        │  HTTPS
+        ▼
+ Frontend · React + Vite ────────────── Vercel
+   Páginas: login, dashboard, vehículos, conductores,
+   barrios, rutas (con mapa Leaflet), turnos y programación.
+   Envía el token en cada petición (Authorization: Bearer).
+        │  HTTPS + JSON (VITE_API_URL)
+        ▼
+ Backend · Node + Express ───────────── Render
+   routes/       qué dirección atiende cada endpoint
+   middleware/   sesión (JWT + tabla sesiones), rol ADMIN y errores
+   controllers/  validaciones (Zod) y lógica de cada módulo
+        │  SQL (Knex), conexión cifrada (DATABASE_URL)
+        ▼
+ Base de datos · PostgreSQL ─────────── Neon
+   Tablas creadas por migraciones (backend/db/migrations),
+   vista v_programacion_servicio y funciones
+   fn_servicios_del_dia y fn_conflictos_programacion.
+```
+
+- **El backend decide:** el frontend oculta lo que no se puede hacer, pero las reglas (permisos, datos válidos, duplicados, programación) las revisa siempre el backend.
+- **Los indicadores se calculan en la base de datos** en cada consulta, por eso cambian apenas cambian los datos.
+- **El mapa** usa Leaflet con mapas de OpenStreetMap (gratis, sin clave). El recorrido de cada ruta se guarda como GeoJSON en `macroruta.trazado` ([detalle](docs/base-de-datos.md)).
+- **Despliegue:** ver [Despliegue](#despliegue).
+
+
 ## Tecnologías
 
 Backend propio e independiente con PostgreSQL. No se usan servicios tipo backend-as-a-service (Supabase, Firebase, Atlas): los endpoints, controladores y migraciones están en este repositorio.
@@ -134,16 +196,16 @@ Tura-Limpia-equipo3/
 │   ├── db/seeds/           # Datos mínimos de prueba
 │   ├── scripts/            # create-admin.js (administrador inicial)
 │   ├── src/
-│   │   ├── routes/         # Qué URL atiende cada endpoint (auth, dashboard, vehículos, conductores)
+│   │   ├── routes/         # Qué URL atiende cada endpoint (auth, dashboard, vehículos, conductores, barrios, rutas, turnos, programación)
 │   │   ├── controllers/    # Lógica y validaciones de cada endpoint
 │   │   └── middleware/     # Autenticación, permisos y errores
 │   ├── test/               # Pruebas de los endpoints
 │   └── knexfile.js
 ├── frontend/
 │   └── src/
-│       ├── pages/          # Login, dashboard, vehículos y conductores
+│       ├── pages/          # Login, dashboard, vehículos, conductores, barrios, rutas (con mapa), turnos y programación
 │       └── components/     # Piezas comunes (formularios, panel, confirmación)
-├── docs/                   # Documentación de la API y ejemplos para probarla
+├── docs/                   # API, ejemplos, base de datos, pruebas, video y estado final
 ├── Documentacion/          # MER y requerimientos funcionales
 ├── Evidencias/             # Capturas del funcionamiento
 └── docker-compose.yml      # PostgreSQL local (opcional)
@@ -220,7 +282,7 @@ cd backend
 npm test
 ```
 
-Cubren: health check, autenticación y permisos, dashboard, gestión de conductores y vehículos (validaciones, duplicados, búsqueda, edición y desactivación).
+Son 81 pruebas: autenticación y permisos, dashboard, vehículos, conductores, barrios, rutas, turnos, programación y dos flujos completos. Qué revisa cada archivo: [`docs/pruebas.md`](docs/pruebas.md).
 
 ---
 
@@ -298,94 +360,44 @@ Con el backend y el frontend encendidos y los datos de prueba cargados (`npm run
 
 El frontend también protege las páginas (`RutaProtegida`), pero quien decide de verdad es siempre el backend.
 
-## Endpoints (entrega 1)
 
-| Método | Ruta               | Acceso      | Descripción                                        |
-| ------ | ------------------ | ----------- | -------------------------------------------------- |
-| GET    | `/api/health`      | Público     | Estado del backend y de la conexión con PostgreSQL |
-| POST   | `/api/auth/login`  | Público     | Inicia sesión. Body: `{ email, password }`         |
-| POST   | `/api/auth/logout` | Autenticado | Cierra la sesión actual                            |
-| GET    | `/api/auth/me`     | Autenticado | Datos del usuario de la sesión                     |
-| GET    | `/api/dashboard`   | Solo ADMIN  | Usuario y módulos del panel                        |
+## Endpoints
 
-## Endpoints de vehículos (backend)
+Todos, salvo `health` y `login`, requieren la sesión de un administrador. Campos, reglas, ejemplos de respuesta y códigos de error: [`docs/API.md`](docs/API.md). Para probarlos desde VS Code (extensión REST Client): [`docs/ejemplos-api.http`](docs/ejemplos-api.http).
 
-Todos los endpoints de vehículos requieren una sesión activa de administrador.
+| Módulo | Endpoints |
+|---|---|
+| Salud | `GET /api/health` |
+| Sesión | `POST /api/auth/login` · `GET /api/auth/me` · `POST /api/auth/logout` |
+| Dashboard | `GET /api/dashboard` (indicadores) · `GET /api/dashboard/servicios` (servicios del día, con filtros) |
+| Vehículos | `GET` `POST /api/vehiculos` · `GET` `PUT /api/vehiculos/:id` · `PATCH /api/vehiculos/:id/desactivar` |
+| Conductores | `GET` `POST /api/conductores` · `GET` `PUT /api/conductores/:id` · `PATCH /api/conductores/:id/desactivar` |
+| Barrios | `GET` `POST /api/barrios` · `GET` `PUT /api/barrios/:id` |
+| Rutas | `GET` `POST /api/rutas` · `GET` `PUT /api/rutas/:id` · `PATCH /api/rutas/:id/suspender` · `PATCH /api/rutas/:id/activar` · `PUT /api/rutas/:id/trazado` |
+| Turnos | `GET` `POST /api/turnos` · `GET` `PUT /api/turnos/:id` |
+| Programación | `GET` `POST /api/programaciones` · `GET` `PUT /api/programaciones/:id` · `PATCH /api/programaciones/:id/desactivar` · `PATCH /api/programaciones/:id/activar` · `PATCH /api/programaciones/:id/cancelar` |
 
-| Método | Ruta                            | Descripción                                                                           |
-| ------ | ------------------------------- | ------------------------------------------------------------------------------------- |
-| GET    | `/api/vehiculos`                | Lista vehículos activos; admite `buscar`, `estadoOperativo` e `incluirInactivos=true` |
-| POST   | `/api/vehiculos`                | Registra un vehículo; valida placa y número interno únicos                            |
-| GET    | `/api/vehiculos/:id`            | Consulta un vehículo                                                                  |
-| PUT    | `/api/vehiculos/:id`            | Edita datos y estado operativo                                                        |
-| PATCH  | `/api/vehiculos/:id/desactivar` | Desactiva sin borrar el registro                                                      |
-
-Los estados operativos válidos son `DISPONIBLE`, `EN_SERVICIO`, `MANTENIMIENTO` y
-`FUERA_SERVICIO`. La respuesta usa nombres de campo en camelCase, por ejemplo
-`numInterno`, `capacidadTon` y `estadoOperativo`.
-
-## Endpoints de conductores (backend)
-
-Todos los endpoints de conductores requieren una sesión activa de administrador.
-
-| Método | Ruta                              | Descripción                                                                                   |
-| ------ | --------------------------------- | --------------------------------------------------------------------------------------------- |
-| GET    | `/api/conductores`                | Lista conductores (sin los desactivados); admite `buscar`, `estado` e `incluirInactivos=true` |
-| POST   | `/api/conductores`                | Registra un conductor; valida documento, número de licencia y correo únicos                   |
-| GET    | `/api/conductores/:id`            | Consulta un conductor                                                                         |
-| PUT    | `/api/conductores/:id`            | Edita datos, licencia y estado (`ACTIVO` o `SUSPENDIDO`)                                      |
-| PATCH  | `/api/conductores/:id/desactivar` | Desactiva sin borrar el registro (estado `INACTIVO`)                                          |
-
-Las categorías de licencia válidas son `A1`, `A2`, `B1`, `B2`, `B3`, `C1`, `C2` y `C3`.
-
-**Documentación completa de la API**, con los campos, las reglas de validación, ejemplos de respuesta y todos los códigos de error: [`docs/API.md`](docs/API.md). Para probar los endpoints desde VS Code con la extensión REST Client: [`docs/ejemplos-api.http`](docs/ejemplos-api.http).
-
-## Backend implementado para la entrega 1
-
-La API de la entrega 1 está implementada con Express y utiliza PostgreSQL mediante Knex.
-El login consulta `v_usuario_roles`, valida la contraseña con bcrypt y crea una fila en
-`sesiones`. El token JWT contiene el identificador de esa sesión y las rutas protegidas
-verifican su firma, expiración y estado en la base de datos.
-
-- `POST /api/auth/login`: rechaza credenciales incorrectas, cuentas inactivas y usuarios
-  que no tengan el rol `ADMIN`.
-- `POST /api/auth/logout`: marca la sesión como cerrada y invalida el token.
-- `GET /api/auth/me`: devuelve los datos y roles del usuario autenticado.
-- `GET /api/dashboard`: devuelve los módulos de Vehículos, Conductores, Rutas y
-  Programación. Solo puede acceder un usuario autenticado con rol `ADMIN`.
-
-Ejecución local:
-
-```bash
-cd backend
-npm install
-npm run db:migrate
-npm run db:seed
-npm run dev
-npm test
-```
-
-Los errores tienen siempre el mismo formato: `{ "error": { "codigo": "...", "mensaje": "..." } }`.
+Los errores tienen siempre el mismo formato: `{ "error": { "codigo": "...", "mensaje": "...", "detalles": { ... } } }`.
 
 ## Variables de entorno
 
 **backend/.env**
 
-| Variable                                        | Descripción                                                               |
-| ----------------------------------------------- | ------------------------------------------------------------------------- |
-| `DATABASE_URL`                                  | Conexión a PostgreSQL                                                     |
-| `DATABASE_SSL`                                  | `true` si la base de datos está en la nube                                |
-| `PORT`                                          | Puerto del backend (4000 por defecto)                                     |
-| `JWT_SECRET`                                    | Clave para firmar tokens. **En producción, una cadena larga y aleatoria** |
-| `JWT_EXPIRES_IN`                                | Duración de la sesión (ej. `8h`)                                          |
-| `CORS_ORIGIN`                                   | URL(s) del frontend permitidas, separadas por coma                        |
-| `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Datos del administrador inicial                                           |
+| Variable | Descripción | En la versión pública (Render) |
+|---|---|---|
+| `DATABASE_URL` | Conexión a PostgreSQL | Cadena de conexión de Neon (secreta) |
+| `DATABASE_SSL` | `true` si la base de datos está en la nube | `true` |
+| `PORT` | Puerto del backend (4000 por defecto) | Lo pone Render |
+| `JWT_SECRET` | Clave para firmar los tokens. **En producción, una cadena larga y aleatoria** | Generada por Render (secreta) |
+| `JWT_EXPIRES_IN` | Duración de la sesión | `8h` |
+| `CORS_ORIGIN` | URL exacta del frontend, **sin barra al final**. Si está vacía, acepta peticiones de cualquier página | `https://tura-limpia-equipo3.vercel.app` |
+| `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Datos del administrador inicial (los usan `npm run db:seed` y `npm run create-admin`) | Contraseña propia de producción (secreta) |
 
 **frontend/.env**
 
-| Variable       | Descripción     |
-| -------------- | --------------- |
-| `VITE_API_URL` | URL del backend |
+| Variable | Descripción | En la versión pública (Vercel) |
+|---|---|---|
+| `VITE_API_URL` | URL del backend, sin `/api` ni barra final | `https://tura-limpia-equipo3.onrender.com` |
 
 Los archivos `.env` **no se suben a GitHub** (están en `.gitignore`). En la nube se configuran en el panel del proveedor.
 
@@ -535,7 +547,7 @@ Capturas del sistema funcionando. Las capturas de la entrega 1 están en el rele
 
 Las capturas de la entrega 1 (inicio de sesión, credenciales incorrectas, usuario sin permisos, dashboard, acceso a un módulo y cierre de sesión) quedaron guardadas en el release `semana-1`: [ver las capturas de la entrega 1](https://github.com/JhonPava/Tura-Limpia-equipo3/tree/semana-1/Evidencias).
 
-Las capturas de la entrega 2 están en [Evidencia de la entrega 2](#evidencia-de-la-entrega-2).
+Las capturas de las entregas 2, 3 y 4 están en [Evidencia de la entrega 4](#evidencia-de-la-entrega-4), [Evidencia de la entrega 3](#evidencia-de-la-entrega-3) y [Evidencia de la entrega 2](#evidencia-de-la-entrega-2).
 
 ---
 
