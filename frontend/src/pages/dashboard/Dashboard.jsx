@@ -96,6 +96,7 @@ export default function Dashboard() {
           conductores={datos.conductores}
           rutas={datos.rutas}
           sinRecorrido={rutas ? rutas.filter((r) => !r.tieneTrazado).length : null}
+          programacion={datos.programacion}
         />
       )}
 

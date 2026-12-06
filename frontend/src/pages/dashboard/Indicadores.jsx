@@ -1,23 +1,24 @@
 import { Link } from 'react-router-dom';
-import { IconoConductor, IconoRuta, IconoVehiculo } from '../../components/Iconos.jsx';
+import { IconoCalendario, IconoConductor, IconoRuta, IconoVehiculo } from '../../components/Iconos.jsx';
 import useContador from '../../hooks/useContador.js';
 
 const porcentaje = (parte, total) => (total ? Math.round((parte / total) * 100) : 0);
 
 /**
- * Indicadores del dashboard, en un grupo por módulo: vehículos, conductores y rutas.
+ * Indicadores del dashboard, en un grupo por módulo: vehículos, conductores, rutas y programación.
  * Los números los cuenta la base de datos en cada consulta (GET /api/dashboard), así que cambian
  * apenas se registra, edita o desactiva algo. Cada indicador lleva a la lista correspondiente.
  *
- * `rutas` puede faltar (backend sin los indicadores de rutas): en ese caso ese grupo no se muestra.
+ * `rutas` y `programacion` pueden faltar (backend viejo): en ese caso ese grupo no se muestra.
  * `sinRecorrido` es cuántas rutas no tienen el trazado dibujado (se calcula con GET /api/rutas).
  */
-export default function Indicadores({ vehiculos, conductores, rutas, sinRecorrido }) {
+export default function Indicadores({ vehiculos, conductores, rutas, sinRecorrido, programacion }) {
   return (
     <section className="indicadores" aria-label="Indicadores">
       <IndicadoresVehiculos vehiculos={vehiculos} />
       <IndicadoresConductores conductores={conductores} />
       {rutas && <IndicadoresRutas rutas={rutas} sinRecorrido={sinRecorrido} />}
+      {programacion && <IndicadoresProgramacion programacion={programacion} />}
     </section>
   );
 }
@@ -86,7 +87,7 @@ function IndicadoresConductores({ conductores }) {
 
 function IndicadoresRutas({ rutas, sinRecorrido }) {
   return (
-    <Grupo titulo="Rutas" Icono={IconoRuta} enlace="/rutas" orden={3} ancho>
+    <Grupo titulo="Rutas" Icono={IconoRuta} enlace="/rutas" orden={3}>
       <Indicador
         a="/rutas"
         valor={rutas.total}
@@ -128,6 +129,29 @@ function IndicadoresRutas({ rutas, sinRecorrido }) {
   );
 }
 
+function IndicadoresProgramacion({ programacion }) {
+  return (
+    <Grupo titulo="Programación" Icono={IconoCalendario} enlace="/programacion" orden={3}>
+      <Indicador
+        a="/programacion"
+        valor={programacion.activas}
+        titulo="Programaciones activas"
+        detalle="Rutas con vehículo, conductor y turno"
+      />
+      <Indicador
+        a="#servicios"
+        valor={programacion.serviciosHoy}
+        titulo="Servicios hoy"
+        detalle={programacion.serviciosHoy
+          ? `Salen hoy ${programacion.serviciosHoy} de ${programacion.activas} programaciones`
+          : 'Hoy no sale ninguna ruta'}
+        barra={[{ valor: programacion.serviciosHoy, tono: 'ok' }]}
+        total={programacion.activas}
+      />
+    </Grupo>
+  );
+}
+
 /** Caja con el título del módulo, un enlace a su lista y sus indicadores. `ancho` ocupa toda la fila. */
 function Grupo({ titulo, Icono, enlace, orden, ancho = false, children }) {
   return (
@@ -143,24 +167,29 @@ function Grupo({ titulo, Icono, enlace, orden, ancho = false, children }) {
 
 /**
  * Un indicador: número que cuenta hasta su valor, qué cuenta, una línea de contexto
- * y una barra con la proporción (cada parte de la barra es un pedazo del total).
+ * y, si se envía `barra`, una barra con la proporción (cada parte de la barra es un pedazo del total).
  */
-function Indicador({ a, valor, titulo, detalle, barra, total }) {
+function Indicador({ a, valor, titulo, detalle, barra = [], total = 0 }) {
   const numero = useContador(valor);
+  // "#servicios" baja a una sección de esta misma página; lo demás abre otra pantalla.
+  const Enlace = a.startsWith('#') ? 'a' : Link;
+  const destino = a.startsWith('#') ? { href: a } : { to: a };
   return (
-    <Link to={a} className="indicador" aria-label={`${titulo}: ${valor}. ${detalle}`}>
+    <Enlace {...destino} className="indicador" aria-label={`${titulo}: ${valor}. ${detalle}`}>
       <span className="indicador-valor">{numero}</span>
       <span className="indicador-titulo">{titulo}</span>
-      <span className="indicador-barra" aria-hidden="true">
-        {barra.map((parte, i) => (
-          <span
-            key={i}
-            className={`indicador-barra-parte indicador-barra-${parte.tono}`}
-            style={{ '--ancho': `${porcentaje(parte.valor, total)}%`, '--orden': i }}
-          />
-        ))}
-      </span>
+      {barra.length > 0 && (
+        <span className="indicador-barra" aria-hidden="true">
+          {barra.map((parte, i) => (
+            <span
+              key={i}
+              className={`indicador-barra-parte indicador-barra-${parte.tono}`}
+              style={{ '--ancho': `${porcentaje(parte.valor, total)}%`, '--orden': i }}
+            />
+          ))}
+        </span>
+      )}
       <span className="indicador-detalle">{detalle}</span>
-    </Link>
+    </Enlace>
   );
 }
