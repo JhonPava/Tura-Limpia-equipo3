@@ -2,6 +2,8 @@
 
 Sistema web para la gestión de rutas de recolección de residuos en **Buenaventura**: vehículos, conductores, rutas con trazado en mapa y programación del servicio.
 
+**Video de demostración:** [▶ Ver en YouTube](https://youtu.be/-0BWAIYTCYY) (3:28, grabado en la versión pública) · [qué se ve en cada minuto](docs/video-demostracion.md)
+
 Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualización I
 
 ---
