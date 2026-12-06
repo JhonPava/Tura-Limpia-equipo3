@@ -27,7 +27,7 @@ Lo que quedó funcionando al cierre del proyecto (entrega 4), lo que tiene lími
 - **El servidor gratuito se pausa.** Si nadie usa el backend durante 15 minutos, Render lo pone en pausa y la primera petición después tarda cerca de un minuto.
 - **Los conflictos solo se revisan dentro del mismo turno.** Si dos turnos distintos se cruzan en horas (por ejemplo, 06:00–14:00 y 10:00–18:00), asignar el mismo vehículo a los dos no se detecta como conflicto.
 - **El conflicto es una advertencia, no un bloqueo.** El administrador puede guardar de todos modos si lo decide.
-- **El recorrido se dibuja a mano.** Los puntos se marcan en el mapa y se unen con líneas rectas; no se ajustan automáticamente a las calles.
+- **El ajuste a las calles depende de un servicio externo gratuito (OSRM).** El recorrido se marca punto por punto y se une siguiendo las calles; si ese servicio no responde, los puntos se unen con líneas rectas.
 - **Los barrios no tienen forma en el mapa.** Se guardan por nombre y comuna, no como zonas dibujadas.
 - **Solo hay un tipo de usuario.** El panel es para el administrador; los conductores y operadores no tienen acceso propio.
 - **La programación se cambia a mano cuando cambian los recursos.** Si un vehículo entra a mantenimiento o una ruta se suspende después de programarla, la programación muestra un aviso, pero no se reasigna sola.
