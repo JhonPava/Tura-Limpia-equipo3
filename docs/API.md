@@ -1,6 +1,6 @@
-# API de Tura Limpia · Entrega 3
+# API de Tura Limpia · Entrega 4 (final)
 
-Documentación de los endpoints del backend: autenticación, dashboard, vehículos, conductores, barrios y rutas.
+Documentación de todos los endpoints del backend: autenticación, dashboard, vehículos, conductores, barrios, rutas, turnos y programación del servicio.
 
 - **URL base pública:** `https://tura-limpia-equipo3.onrender.com` (la primera petición puede tardar cerca de un minuto si el servidor estaba dormido)
 - **URL base en local:** `http://localhost:4000`
@@ -18,7 +18,9 @@ Documentación de los endpoints del backend: autenticación, dashboard, vehícul
 7. [Conductores (`/api/conductores`)](#7-conductores-apiconductores)
 8. [Barrios (`/api/barrios`)](#8-barrios-apibarrios)
 9. [Rutas (`/api/rutas`)](#9-rutas-apirutas)
-10. [Resumen de códigos de error](#10-resumen-de-códigos-de-error)
+10. [Turnos (`/api/turnos`)](#10-turnos-apiturnos)
+11. [Programación del servicio (`/api/programaciones`)](#11-programación-del-servicio-apiprogramaciones)
+12. [Resumen de códigos de error](#12-resumen-de-códigos-de-error)
 
 ---
 
@@ -152,6 +154,7 @@ Devuelve los indicadores del panel. **Se calculan en la base de datos en cada co
   "vehiculos": { "total": 6, "disponibles": 2, "mantenimiento": 2 },
   "conductores": { "total": 4, "activos": 2 },
   "rutas": { "total": 5, "activas": 4, "suspendidas": 1 },
+  "programacion": { "activas": 3, "serviciosHoy": 2 },
   "modulos": [
     { "nombre": "Vehículos", "ruta": "/vehiculos", "total": 6 },
     { "nombre": "Conductores", "ruta": "/conductores", "total": 4 },
@@ -171,8 +174,50 @@ Devuelve los indicadores del panel. **Se calculan en la base de datos en cada co
 | `rutas.total` | Rutas que no están dadas de baja (`INACTIVA`) |
 | `rutas.activas` | De esas, las que están en estado `ACTIVA` |
 | `rutas.suspendidas` | De esas, las que están en estado `SUSPENDIDA` |
+| `programacion.activas` | Programaciones en estado `ACTIVA` (también es el total del módulo Programación) |
+| `programacion.serviciosHoy` | Servicios que salen hoy (fecha de Colombia) |
 
 Los números del ejemplo son los que da la base con los datos de prueba (`npm run db:reset`).
+
+### `GET /api/dashboard/servicios` · Solo ADMIN
+
+Los **servicios de un día**: las programaciones activas que salen esa fecha (vigentes y con ese día de la semana), con ruta, vehículo, conductor, horario y estado, ordenados por hora de inicio. Usa la función `fn_servicios_del_dia` de la base de datos.
+
+| Parámetro | Ejemplo | Qué hace |
+|---|---|---|
+| `fecha` | `?fecha=2026-12-15` | Día a consultar (`AAAA-MM-DD`). Sin fecha, **hoy en Colombia** |
+| `idRuta`, `idVehiculo`, `idConductor` | `?idConductor=1` | Solo los servicios de esa ruta, vehículo o conductor |
+
+**Respuesta 200 (martes 15 de diciembre, datos de prueba; se muestra un servicio de los dos)**
+
+```json
+{
+  "fecha": "2026-12-15",
+  "esHoy": false,
+  "resumen": { "servicios": 2, "rutas": 2, "vehiculos": 2, "conductores": 2 },
+  "servicios": [
+    {
+      "idProgramacion": 1,
+      "ruta": { "idRuta": 1, "nombre": "Barrido Centro y Puertos", "tipoServicio": "BARRIDO", "estado": "ACTIVA", "tieneTrazado": true },
+      "vehiculo": { "idVehiculo": 1, "placa": "TLP101", "estadoOperativo": "EN_SERVICIO" },
+      "conductor": { "idConductor": 1, "nombre": "Carlos Rivas", "estado": "ACTIVO" },
+      "turno": { "idTurno": 1, "nombre": "MAÑANA", "horaInicio": "06:00", "horaFin": "14:00" },
+      "estado": "PROGRAMADO",
+      "alertas": []
+    }
+  ]
+}
+```
+
+| `estado` | Cuándo |
+|---|---|
+| `PENDIENTE` | Es hoy y todavía no empieza el turno |
+| `EN_CURSO` | Es hoy y el turno ya empezó y no ha terminado (un turno de noche sigue en curso pasada la medianoche) |
+| `TERMINADO` | Es hoy y el turno ya terminó |
+| `PROGRAMADO` | La fecha no es hoy |
+
+`alertas` funciona igual que en la programación (ver [sección 11](#11-programación-del-servicio-apiprogramaciones)). Una fecha mal escrita o que no existe responde 400 `DATOS_INVALIDOS`.
+
 
 ---
 
@@ -605,13 +650,189 @@ No llevan cuerpo. Suspender no borra nada: la ruta deja de poderse programar has
 
 ---
 
-## 10. Resumen de códigos de error
+## 10. Turnos (`/api/turnos`)
+
+Todas las rutas son **solo para ADMIN**. Un turno es el horario de trabajo que se asigna a cada programación.
+
+| Método | Ruta | Qué hace | Respuesta correcta |
+|---|---|---|---|
+| GET | `/api/turnos` | Lista los turnos, ordenados por hora de inicio | 200 `{ turnos: [...] }` |
+| POST | `/api/turnos` | Crea un turno | 201 `{ turno }` |
+| GET | `/api/turnos/:id` | Consulta un turno | 200 `{ turno }` |
+| PUT | `/api/turnos/:id` | Edita un turno (también su estado) | 200 `{ turno }` |
+
+### Campos de un turno
+
+| Campo | Tipo | Obligatorio | Reglas |
+|---|---|---|---|
+| `nombre` | texto | Sí | Máximo 30 caracteres. Se guarda en mayúsculas. **No se puede repetir** |
+| `horaInicio` | texto | Sí | Formato `HH:MM` (24 horas), por ejemplo `06:00` |
+| `horaFin` | texto | Sí | Formato `HH:MM` y **distinta** de la hora de inicio |
+| `estado` | texto | Solo al editar | `ACTIVO` (por defecto) o `INACTIVO` |
+
+Un turno puede pasar la medianoche (`22:00` a `06:00`): termina al día siguiente y la respuesta lo marca con `cruzaMedianoche: true`. La respuesta trae además `idTurno` y `programacionesActivas`.
+
+`GET /api/turnos` no muestra los inactivos, salvo con `?incluirInactivos=true`.
+
+**Respuesta 200 (datos de prueba)**
+
+```json
+{
+  "turnos": [
+    { "idTurno": 1, "nombre": "MAÑANA", "horaInicio": "06:00", "horaFin": "14:00", "cruzaMedianoche": false, "estado": "ACTIVO", "programacionesActivas": 2 },
+    { "idTurno": 2, "nombre": "TARDE", "horaInicio": "14:00", "horaFin": "22:00", "cruzaMedianoche": false, "estado": "ACTIVO", "programacionesActivas": 1 },
+    { "idTurno": 3, "nombre": "NOCHE", "horaInicio": "22:00", "horaFin": "06:00", "cruzaMedianoche": true, "estado": "ACTIVO", "programacionesActivas": 0 }
+  ]
+}
+```
+
+### Errores de turnos
+
+| Estado | Código | Cuándo |
+|---|---|---|
+| 400 | `DATOS_INVALIDOS` | Falta un campo, la hora no tiene formato `HH:MM` o las dos horas son iguales |
+| 404 | `TURNO_NO_ENCONTRADO` | El id no existe |
+| 409 | `TURNO_DUPLICADO` | Ya existe un turno con ese nombre |
+| 409 | `TURNO_EN_USO` | Se intenta desactivar un turno que usan programaciones activas |
+
+---
+
+## 11. Programación del servicio (`/api/programaciones`)
+
+Todas las rutas son **solo para ADMIN**. Una programación dice **qué ruta sale, con qué vehículo y conductor, en qué turno, desde qué fecha y qué días de la semana**.
+
+| Método | Ruta | Qué hace | Respuesta correcta |
+|---|---|---|---|
+| GET | `/api/programaciones` | Lista las programaciones | 200 `{ programaciones: [...] }` |
+| POST | `/api/programaciones` | Programa una ruta (queda `ACTIVA`) | 201 `{ programacion, conflictos }` |
+| GET | `/api/programaciones/:id` | Consulta una programación | 200 `{ programacion }` |
+| PUT | `/api/programaciones/:id` | Edita una programación activa | 200 `{ programacion, conflictos }` |
+| PATCH | `/api/programaciones/:id/desactivar` | La pausa (`INACTIVA`) | 200 `{ programacion }` |
+| PATCH | `/api/programaciones/:id/activar` | La vuelve a activar | 200 `{ programacion, conflictos }` |
+| PATCH | `/api/programaciones/:id/cancelar` | La anula (`CANCELADA`, es definitivo) | 200 `{ programacion }` |
+
+### Campos de una programación
+
+| Campo | Tipo | Obligatorio | Reglas |
+|---|---|---|---|
+| `idRuta` | número | Sí | Ruta `ACTIVA` y con trazado |
+| `idVehiculo` | número | Sí | Vehículo activo, que no esté en mantenimiento ni fuera de servicio |
+| `idConductor` | número | Sí | Conductor `ACTIVO`, con la licencia vigente en la fecha de inicio |
+| `idTurno` | número | Sí | Turno `ACTIVO` |
+| `fechaInicio` | fecha | Sí | `AAAA-MM-DD` |
+| `fechaFin` | fecha | No | `AAAA-MM-DD`, no antes de la fecha de inicio. Sin fecha final, sigue vigente hasta que se cancele o desactive |
+| `dias` | lista de números | Sí | Del **1 (lunes) al 7 (domingo)**, al menos uno, sin repetir |
+| `ignorarConflictos` | sí/no | No | `true` para guardar aunque haya conflictos (ver abajo) |
+
+**Respuesta (`GET /api/programaciones/1`, datos de prueba)**
+
+```json
+{
+  "programacion": {
+    "idProgramacion": 1,
+    "estado": "ACTIVA",
+    "fechaInicio": "2026-11-01",
+    "fechaFin": "2026-12-31",
+    "dias": [1, 2, 3, 4, 5, 6],
+    "ruta": { "idRuta": 1, "nombre": "Barrido Centro y Puertos", "tipoServicio": "BARRIDO", "estado": "ACTIVA", "tieneTrazado": true },
+    "vehiculo": { "idVehiculo": 1, "placa": "TLP101", "estadoOperativo": "EN_SERVICIO", "activo": true },
+    "conductor": { "idConductor": 1, "nombre": "Carlos Rivas", "estado": "ACTIVO" },
+    "turno": { "idTurno": 1, "nombre": "MAÑANA", "horaInicio": "06:00", "horaFin": "14:00" },
+    "alertas": []
+  }
+}
+```
+
+`alertas` avisa cuando una programación **activa** quedó con un problema después de crearla: la ruta se suspendió o perdió el trazado, el vehículo entró a mantenimiento o el conductor dejó de estar activo.
+
+### `GET /api/programaciones`
+
+| Parámetro | Ejemplo | Qué hace |
+|---|---|---|
+| `estado` | `?estado=ACTIVA` | `ACTIVA`, `INACTIVA`, `CANCELADA`, `FINALIZADA` o `SUSPENDIDA` |
+| `idRuta`, `idVehiculo`, `idConductor`, `idTurno` | `?idConductor=1` | Solo las de esa ruta, vehículo, conductor o turno |
+| `fecha` | `?fecha=2026-12-15` | Solo las vigentes ese día **y** que tienen servicio ese día de la semana |
+
+### Reglas (409 `RECURSO_NO_DISPONIBLE`)
+
+No se programa con:
+
+- una ruta **suspendida** o **sin trazado**;
+- un vehículo **desactivado**, **en mantenimiento** o **fuera de servicio**;
+- un conductor **inactivo** o **suspendido**, o con la **licencia vencida** antes de la fecha de inicio;
+- un turno **inactivo**.
+
+El error trae el mensaje de cada campo en `detalles`, para mostrarlo debajo de su selector:
+
+```json
+{
+  "error": {
+    "codigo": "RECURSO_NO_DISPONIBLE",
+    "mensaje": "Revisa los campos marcados en rojo.",
+    "detalles": {
+      "idRuta": ["La ruta está suspendida y no se puede programar."],
+      "idVehiculo": ["El vehículo TLP103 está en mantenimiento."],
+      "idConductor": ["El conductor está inactivo."]
+    }
+  }
+}
+```
+
+### Conflictos (409 `CONFLICTO_PROGRAMACION`)
+
+Hay conflicto cuando **el mismo vehículo o el mismo conductor** ya está en otra programación activa **del mismo turno**, con **fechas que se cruzan** y **algún día de la semana en común**. Lo calcula la función `fn_conflictos_programacion` de la base de datos.
+
+```json
+{
+  "error": {
+    "codigo": "CONFLICTO_PROGRAMACION",
+    "mensaje": "El vehículo TLP101 y el conductor Carlos Rivas ya están programados en la ruta Barrido Centro y Puertos, en el mismo turno y días.",
+    "detalles": {
+      "conflictos": [
+        {
+          "idProgramacion": 1,
+          "ruta": "Barrido Centro y Puertos",
+          "recursos": ["VEHICULO", "CONDUCTOR"],
+          "mensaje": "El vehículo TLP101 y el conductor Carlos Rivas ya están programados en la ruta Barrido Centro y Puertos, en el mismo turno y días."
+        }
+      ]
+    }
+  }
+}
+```
+
+Es una **advertencia**: si el administrador la revisa y decide guardar igual, se envía la misma petición con `"ignorarConflictos": true` y responde 201, con la lista en `conflictos`.
+
+### Estados de una programación
+
+| Acción | Desde | Queda | ¿Se puede deshacer? |
+|---|---|---|---|
+| Programar | — | `ACTIVA` | — |
+| Editar | `ACTIVA` | `ACTIVA` | Sí (otra edición) |
+| Desactivar | `ACTIVA` | `INACTIVA` (deja de salir en los servicios del día) | Sí: **activar** (revisa otra vez reglas y conflictos) |
+| Cancelar | `ACTIVA` o `INACTIVA` | `CANCELADA` (queda como historial) | No |
+
+### Errores de programación
+
+| Estado | Código | Cuándo |
+|---|---|---|
+| 400 | `DATOS_INVALIDOS` | Falta un campo, la fecha no es válida, la fecha final es anterior o no hay días |
+| 404 | `PROGRAMACION_NO_EXISTE` | El id no existe |
+| 409 | `RECURSO_NO_DISPONIBLE` | No cumple una regla (ver arriba) |
+| 409 | `CONFLICTO_PROGRAMACION` | Hay conflictos y no se envió `ignorarConflictos` |
+| 409 | `PROGRAMACION_NO_EDITABLE` | Editar o desactivar algo que no está activo, activar algo que no está desactivado, o cancelar algo ya cancelado |
+
+> **Limitación conocida:** los conflictos solo comparan programaciones del **mismo turno**. Dos turnos distintos cuyas horas se cruzan (por ejemplo, 06:00–14:00 y 10:00–18:00) no se detectan como conflicto.
+
+---
+
+## 12. Resumen de códigos de error
 
 | Estado | Significado | Códigos |
 |---|---|---|
 | 400 | Datos inválidos | `DATOS_INVALIDOS` |
 | 401 | Sin sesión o sesión no válida | `NO_AUTENTICADO`, `TOKEN_INVALIDO`, `CREDENCIALES_INVALIDAS` |
 | 403 | Sin permiso | `SIN_PERMISOS`, `CUENTA_DESACTIVADA` |
-| 404 | No existe | `VEHICULO_NO_ENCONTRADO`, `CONDUCTOR_NO_ENCONTRADO`, `BARRIO_NO_ENCONTRADO`, `RUTA_NO_EXISTE`, `RUTA_NO_ENCONTRADA` (dirección de la API que no existe) |
-| 409 | Conflicto con los datos guardados | `VEHICULO_DUPLICADO`, `VEHICULO_DESACTIVADO`, `VEHICULO_YA_DESACTIVADO`, `CONDUCTOR_DUPLICADO`, `CONDUCTOR_DESACTIVADO`, `CONDUCTOR_YA_DESACTIVADO`, `BARRIO_DUPLICADO`, `RUTA_DUPLICADA`, `RUTA_YA_SUSPENDIDA`, `RUTA_YA_ACTIVA` |
+| 404 | No existe | `VEHICULO_NO_ENCONTRADO`, `CONDUCTOR_NO_ENCONTRADO`, `BARRIO_NO_ENCONTRADO`, `RUTA_NO_EXISTE`, `TURNO_NO_ENCONTRADO`, `PROGRAMACION_NO_EXISTE`, `RUTA_NO_ENCONTRADA` (dirección de la API que no existe) |
+| 409 | Conflicto con los datos guardados | `VEHICULO_DUPLICADO`, `VEHICULO_DESACTIVADO`, `VEHICULO_YA_DESACTIVADO`, `CONDUCTOR_DUPLICADO`, `CONDUCTOR_DESACTIVADO`, `CONDUCTOR_YA_DESACTIVADO`, `BARRIO_DUPLICADO`, `RUTA_DUPLICADA`, `RUTA_YA_SUSPENDIDA`, `RUTA_YA_ACTIVA`, `TURNO_DUPLICADO`, `TURNO_EN_USO`, `RECURSO_NO_DISPONIBLE`, `CONFLICTO_PROGRAMACION`, `PROGRAMACION_NO_EDITABLE` |
 | 500 | Error del servidor | `ERROR_INTERNO` |
