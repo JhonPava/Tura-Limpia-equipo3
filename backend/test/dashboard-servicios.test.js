@@ -20,14 +20,16 @@ test.after(async () => {
   await knex.destroy();
 });
 
-test('el dashboard trae las programaciones activas y los servicios de hoy', async () => {
+test('el dashboard trae las programaciones activas, las rutas programadas y los servicios de hoy', async () => {
   const response = await request(app).get('/api/dashboard').set(headers);
   assert.equal(response.status, 200);
 
   const activas = await knex('programacion_ruta').where({ estado: 'ACTIVA' }).count('* as total').first();
+  const rutas = await knex('programacion_ruta').where({ estado: 'ACTIVA' }).countDistinct('id_macroruta as total').first();
   const hoy = await knex.raw("SELECT count(*) FROM fn_servicios_del_dia((now() AT TIME ZONE 'America/Bogota')::date)");
   assert.deepEqual(response.body.programacion, {
     activas: Number(activas.total),
+    rutasProgramadas: Number(rutas.total),
     serviciosHoy: Number(hoy.rows[0].count),
   });
 

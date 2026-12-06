@@ -25,6 +25,8 @@
 }
 .indicadores-grupo h2 svg { width: 18px; height: 18px; color: var(--verde); }
 .indicadores-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.indicadores-fila-compacta { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 10px; }
+.indicadores-fila-compacta .indicador { padding: 14px 12px 12px; }
 
 .indicador {
   display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 12px; border-radius: 10px;

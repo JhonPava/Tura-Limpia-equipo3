@@ -131,12 +131,18 @@ function IndicadoresRutas({ rutas, sinRecorrido }) {
 
 function IndicadoresProgramacion({ programacion }) {
   return (
-    <Grupo titulo="Programación" Icono={IconoCalendario} enlace="/programacion" orden={3}>
+    <Grupo titulo="Programación" Icono={IconoCalendario} enlace="/programacion" orden={3} compacto>
       <Indicador
         a="/programacion"
         valor={programacion.activas}
         titulo="Programaciones activas"
-        detalle="Rutas con vehículo, conductor y turno"
+        detalle="Con vehículo, conductor y turno"
+      />
+      <Indicador
+        a="/programacion"
+        valor={programacion.rutasProgramadas}
+        titulo="Rutas programadas"
+        detalle="Con al menos una programación activa"
       />
       <Indicador
         a="#servicios"
@@ -152,15 +158,18 @@ function IndicadoresProgramacion({ programacion }) {
   );
 }
 
-/** Caja con el título del módulo, un enlace a su lista y sus indicadores. `ancho` ocupa toda la fila. */
-function Grupo({ titulo, Icono, enlace, orden, ancho = false, children }) {
+/**
+ * Caja con el título del módulo, un enlace a su lista y sus indicadores. `ancho` ocupa toda la fila;
+ * `compacto` deja tarjetas más angostas para que tres quepan en la columna pequeña.
+ */
+function Grupo({ titulo, Icono, enlace, orden, ancho = false, compacto = false, children }) {
   return (
     <div className={`indicadores-grupo aparecer${ancho ? ' indicadores-grupo-ancho' : ''}`} style={{ '--orden': orden }}>
       <div className="indicadores-grupo-cabecera">
         <h2><Icono /> {titulo}</h2>
         <Link to={enlace} className="indicadores-ir">Ver {titulo.toLowerCase()} →</Link>
       </div>
-      <div className="indicadores-fila">{children}</div>
+      <div className={`indicadores-fila${compacto ? ' indicadores-fila-compacta' : ''}`}>{children}</div>
     </div>
   );
 }

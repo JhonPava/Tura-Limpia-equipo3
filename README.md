@@ -19,13 +19,13 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 | **Release semana-4** | https://github.com/JhonPava/Tura-Limpia-equipo3/releases/tag/semana-4 |
 | **Video de demostración** | [Ver el video](docs/video-demostracion.md) |
 | **Evidencia de funcionamiento** | [Capturas de la entrega 4](#evidencia-de-la-entrega-4) |
-| **Funcionalidades, limitaciones y trabajo pendiente** | [`docs/estado-final.md`](docs/estado-final.md) |
+| **Funcionalidades, limitaciones y trabajo pendiente** | [Resumen](#limitaciones-y-trabajo-pendiente-para-el-próximo-semestre) · [`docs/estado-final.md`](docs/estado-final.md) |
 | **Instrucciones de verificación** | [Verificar la entrega 4 en la URL pública](#instrucciones-para-verificar-la-entrega-4) |
 | **Documentación** | [API](docs/API.md) · [ejemplos para probarla](docs/ejemplos-api.http) · [base de datos](docs/base-de-datos.md) · [pruebas automáticas](docs/pruebas.md) · [arquitectura](#arquitectura) |
 
 **Credenciales:** las del administrador de la versión pública se entregan por Teams; no se publican en el repositorio.
 
-**Qué incluye:** turnos con hora de inicio y fin (también de noche); programación del servicio con ruta, vehículo, conductor, turno, fechas y días de la semana; validaciones (no se programan rutas suspendidas o sin recorrido, vehículos desactivados o en mantenimiento, ni conductores inactivos o con la licencia vencida); advertencia de conflictos cuando un vehículo o un conductor ya está ocupado en el mismo turno y días; editar, desactivar, volver a activar y cancelar programaciones; y un dashboard final con los servicios del día (ruta, conductor, vehículo, horario y estado), filtros por fecha, ruta, conductor y vehículo, y acceso al mapa del recorrido.
+**Qué incluye:** turnos con hora de inicio y fin (también de noche); programación del servicio con ruta, vehículo, conductor, turno, fechas y días de la semana; validaciones (no se programan rutas suspendidas o sin recorrido, vehículos desactivados o en mantenimiento, ni conductores inactivos o con la licencia vencida); advertencia de conflictos cuando un vehículo o un conductor ya está ocupado en el mismo turno y días; editar, desactivar, volver a activar y cancelar programaciones; y un dashboard final con los indicadores de programaciones activas y rutas programadas, los servicios del día (ruta, conductor, vehículo, horario y estado), filtros por fecha, ruta, conductor y vehículo, y acceso al mapa del recorrido.
 
 ### Instrucciones para verificar la entrega 4
 
@@ -37,6 +37,28 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 6. **Dashboard:** la tabla de servicios del día muestra ruta, conductor, vehículo, horario y estado. Cambia la fecha (por ejemplo, el martes 15 de diciembre de 2026) y usa los filtros por ruta, conductor y vehículo. Desde un servicio se abre el mapa del recorrido.
 7. Recarga la página, cierra sesión y vuelve a entrar: todo sigue guardado en la base de datos en la nube.
 8. **Backend en local:** `npm test` ejecuta las 81 pruebas automáticas, incluidos los flujos completos de rutas y de programación ([qué revisa cada una](docs/pruebas.md)).
+
+
+### Limitaciones y trabajo pendiente para el próximo semestre
+
+Resumen; el detalle está en [`docs/estado-final.md`](docs/estado-final.md).
+
+**Limitaciones conocidas**
+
+- El backend gratuito (Render) se pausa tras 15 minutos sin uso; la primera petición después tarda cerca de un minuto.
+- Los conflictos de vehículo y conductor solo se revisan dentro del mismo turno, y son una advertencia: el administrador puede guardar de todos modos.
+- El ajuste del recorrido a las calles depende de un servicio externo gratuito (OSRM); si no responde, los puntos se unen con líneas rectas.
+- Los barrios se guardan por nombre y comuna, sin forma dibujada en el mapa.
+- Solo existe el usuario administrador; conductores y operarios no tienen acceso propio.
+- Si un vehículo entra a mantenimiento o una ruta se suspende después de programarla, la programación muestra un aviso pero no se reasigna sola.
+
+**Trabajo pendiente**
+
+- Seguimiento del servicio en la calle (paradas cumplidas); la base de datos ya tiene las tablas `ejecucion_ruta` y `cumplimiento_parada`.
+- Ubicación de los vehículos en tiempo real (GPS) y asignación de cuadrillas de operarios.
+- Acceso para conductores desde el celular y recuperación de contraseña por correo.
+- Reportes exportables (PDF o Excel) y revisión de conflictos entre turnos que se cruzan en horas.
+- Plan de pago del servidor para que no se pause.
 
 ---
 
