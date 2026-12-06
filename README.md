@@ -68,7 +68,7 @@ Universidad del Pacífico · Ingeniería de Sistemas · Seminario de Actualizaci
 6. En el detalle de la ruta, en **Recorrido**, marca en el mapa los puntos del recorrido del inicio al final y guárdalo. **Recarga la página (F5):** el recorrido se reconstruye igual.
 7. **Suspende** la ruta (pide confirmación) y vuelve al dashboard: sube el número de suspendidas. **Actívala** otra vez y el número vuelve.
 8. Recarga, cierra sesión y vuelve a entrar: todo lo que registraste sigue ahí, porque se guarda en la base de datos en la nube.
-9. **Backend en local:** `npm test` ejecuta las 49 pruebas automáticas, incluido el flujo completo de rutas y barrios ([qué revisa cada una](docs/pruebas.md)).
+9. **Backend en local:** `npm test` ejecuta todas las pruebas automáticas (81 al cierre del proyecto), incluido el flujo completo de rutas y barrios ([qué revisa cada una](docs/pruebas.md)).
 
 ---
 
@@ -98,7 +98,7 @@ Observaciones de la revisión de la entrega 2 y lo que se hizo para atenderlas.
 
 - **Las migraciones funcionan en una base limpia.** Los cambios de base de datos de la entrega 3 van en una migración nueva (`20261203000007_trazado_de_rutas.js`) y no se modificaron las anteriores. Se comprobó con `npm run db:reset` y deshaciendo y volviendo a aplicar todas las migraciones ([PR #30](https://github.com/JhonPava/Tura-Limpia-equipo3/pull/30)).
 - **El login y las rutas protegidas siguen funcionando.** Sin sesión, `/api/rutas`, `/api/barrios`, `/api/vehiculos`, `/api/conductores` y `/api/dashboard` responden 401, y un usuario que no es administrador no puede entrar al panel.
-- **Las 49 pruebas automáticas pasan** (`npm test`), incluidas las de vehículos y conductores de la entrega 2. Qué revisa cada una: [`docs/pruebas.md`](docs/pruebas.md).
+- **Todas las pruebas automáticas pasan** (`npm test`, 81 al cierre del proyecto), incluidas las de vehículos y conductores de la entrega 2. Qué revisa cada una: [`docs/pruebas.md`](docs/pruebas.md).
 - **Cada integrante sube su aporte desde su propia cuenta**, con su rama y su Pull Request.
 
 ## Correcciones de la entrega 1
