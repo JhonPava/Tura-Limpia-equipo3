@@ -1,4 +1,4 @@
-# Ejemplos de la API de Tura Limpia (entrega 3)
+# Ejemplos de la API de Tura Limpia (entrega 4, final)
 #
 # Cómo usarlo:
 # 1. Instala en VS Code la extensión "REST Client" (de Huachao Mao).
@@ -51,7 +51,7 @@ GET {{base}}/api/vehiculos
 
 ########## DASHBOARD ##########
 
-### Indicadores: vehículos, conductores y rutas (total, activas, suspendidas)
+### Indicadores: vehículos, conductores, rutas y programación (activas y servicios de hoy)
 GET {{base}}/api/dashboard
 Authorization: Bearer {{token}}
 
@@ -334,6 +334,145 @@ Content-Type: application/json
   "descripcion": "Repetida",
   "tipoServicio": "BARRIDO"
 }
+
+
+########## TURNOS (entrega 4) ##########
+
+### Listar turnos activos (ordenados por hora)
+GET {{base}}/api/turnos
+Authorization: Bearer {{token}}
+
+### Crear un turno
+# @name nuevoTurno
+POST {{base}}/api/turnos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Apoyo",
+  "horaInicio": "10:00",
+  "horaFin": "18:00"
+}
+
+### Error: horas iguales -> 400
+POST {{base}}/api/turnos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Sin horas",
+  "horaInicio": "08:00",
+  "horaFin": "08:00"
+}
+
+### Error: desactivar un turno que usan programaciones activas (MAÑANA) -> 409 TURNO_EN_USO
+PUT {{base}}/api/turnos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "MAÑANA",
+  "horaInicio": "06:00",
+  "horaFin": "14:00",
+  "estado": "INACTIVO"
+}
+
+
+########## PROGRAMACIÓN DEL SERVICIO (entrega 4) ##########
+
+### Listar las programaciones activas
+GET {{base}}/api/programaciones?estado=ACTIVA
+Authorization: Bearer {{token}}
+
+### Programaciones con servicio el martes 15 de diciembre
+GET {{base}}/api/programaciones?fecha=2026-12-15
+Authorization: Bearer {{token}}
+
+### Programar la ruta 3 con el vehículo TLP105, el turno "Apoyo", lunes a viernes
+# El id del vehículo TLP105 y del conductor pueden cambiar: consúltalos en /api/vehiculos y /api/conductores.
+# @name nuevaProgramacion
+POST {{base}}/api/programaciones
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "idRuta": 3,
+  "idVehiculo": 5,
+  "idConductor": 2,
+  "idTurno": {{nuevoTurno.response.body.turno.idTurno}},
+  "fechaInicio": "2026-12-14",
+  "fechaFin": "2026-12-31",
+  "dias": [1, 2, 3, 4, 5]
+}
+
+### Error: vehículo y conductor ya programados en el mismo turno y días -> 409 CONFLICTO_PROGRAMACION
+POST {{base}}/api/programaciones
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "idRuta": 3,
+  "idVehiculo": 1,
+  "idConductor": 1,
+  "idTurno": 1,
+  "fechaInicio": "2026-12-07",
+  "dias": [1]
+}
+
+### El mismo caso, guardando a pesar del conflicto -> 201
+POST {{base}}/api/programaciones
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "idRuta": 3,
+  "idVehiculo": 1,
+  "idConductor": 1,
+  "idTurno": 1,
+  "fechaInicio": "2026-12-07",
+  "dias": [1],
+  "ignorarConflictos": true
+}
+
+### Error: ruta suspendida, vehículo en mantenimiento y conductor inactivo -> 409 RECURSO_NO_DISPONIBLE
+POST {{base}}/api/programaciones
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "idRuta": 4,
+  "idVehiculo": 3,
+  "idConductor": 4,
+  "idTurno": 1,
+  "fechaInicio": "2026-12-07",
+  "dias": [1]
+}
+
+### Desactivar la programación (deja de salir en los servicios del día)
+PATCH {{base}}/api/programaciones/{{nuevaProgramacion.response.body.programacion.idProgramacion}}/desactivar
+Authorization: Bearer {{token}}
+
+### Volver a activarla (revisa otra vez las reglas y los conflictos)
+PATCH {{base}}/api/programaciones/{{nuevaProgramacion.response.body.programacion.idProgramacion}}/activar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### Cancelarla (es definitivo)
+PATCH {{base}}/api/programaciones/{{nuevaProgramacion.response.body.programacion.idProgramacion}}/cancelar
+Authorization: Bearer {{token}}
+
+
+########## SERVICIOS DEL DÍA (entrega 4) ##########
+
+### Servicios de hoy (fecha de Colombia)
+GET {{base}}/api/dashboard/servicios
+Authorization: Bearer {{token}}
+
+### Servicios del martes 15 de diciembre, solo del conductor 1
+GET {{base}}/api/dashboard/servicios?fecha=2026-12-15&idConductor=1
+Authorization: Bearer {{token}}
 
 
 ########## CERRAR SESIÓN ##########
