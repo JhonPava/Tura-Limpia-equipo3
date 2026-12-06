@@ -4,6 +4,7 @@ import { api } from '../../api.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import AvisosLicencias from './AvisosLicencias.jsx';
 import Indicadores from './Indicadores.jsx';
+import ServiciosDelDia from './ServiciosDelDia.jsx';
 import { MODULOS_INFO } from './modulosInfo.jsx';
 import '../../components/Animaciones.css';
 import './Dashboard.css';
@@ -28,6 +29,7 @@ const hoy = () => new Date().toLocaleDateString('es-CO', { weekday: 'long', day:
  *   - GET /api/dashboard   → indicadores de vehículos, conductores y rutas, y los módulos con su total.
  *   - GET /api/conductores → para avisar qué licencias están vencidas o por vencer.
  *   - GET /api/rutas       → para contar las rutas que aún no tienen el recorrido dibujado.
+ * Debajo va la tabla de servicios del día (ServiciosDelDia), con sus propios filtros.
  * Se vuelve a pedir al regresar a la pestaña del navegador o con el botón "Actualizar",
  * así los números siempre muestran lo último que hay en la base de datos.
  */
@@ -38,9 +40,11 @@ export default function Dashboard() {
   const [rutas, setRutas] = useState(null);
   const [error, setError] = useState('');
   const [actualizando, setActualizando] = useState(false);
+  const [actualizacion, setActualizacion] = useState(0); // avisa a la tabla de servicios que se refresque
 
   const cargar = useCallback(async () => {
     setActualizando(true);
+    setActualizacion((n) => n + 1);
     const [panel, lista, listaRutas] = await Promise.allSettled([
       api('/api/dashboard'), api('/api/conductores'), api('/api/rutas'),
     ]);
@@ -94,6 +98,8 @@ export default function Dashboard() {
           sinRecorrido={rutas ? rutas.filter((r) => !r.tieneTrazado).length : null}
         />
       )}
+
+      {datos && <ServiciosDelDia actualizacion={actualizacion} />}
 
       {conductores && <AvisosLicencias conductores={conductores} />}
 
