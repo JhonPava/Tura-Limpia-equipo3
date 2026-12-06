@@ -14,7 +14,7 @@ Al final debe decir **`fail 0`**. Se pueden correr varias veces seguidas: cada a
 
 > Las pruebas corren una por una (`--test-concurrency=1`) porque todas usan la misma base de datos.
 
-## Qué revisa cada archivo (entrega 3: 49 pruebas)
+## Qué revisa cada archivo (81 pruebas)
 
 | Archivo | Pruebas | Qué revisa |
 |---|---|---|
@@ -25,7 +25,11 @@ Al final debe decir **`fail 0`**. Se pueden correr varias veces seguidas: cada a
 | `barrios.test.js` | 9 | Registrar, listar, buscar y editar barrios; no repetir un barrio en la misma comuna. |
 | `rutas.test.js` | 12 | Crear, listar, filtrar, editar, suspender y activar rutas; barrios en orden; guardar y validar el trazado. |
 | `dashboard-rutas.test.js` | 3 | Total de rutas, activas y suspendidas en el dashboard. |
-| `flujo-rutas-barrios.test.js` | 4 | **Flujo completo** como lo hace el administrador (ver abajo). |
+| `flujo-rutas-barrios.test.js` | 4 | **Flujo completo** de rutas y barrios (ver abajo). |
+| `turnos.test.js` | 9 | Crear y editar turnos; horas HH:MM distintas; turnos de noche; no desactivar un turno en uso. |
+| `programaciones.test.js` | 13 | Programar, editar, desactivar, activar y cancelar; reglas (ruta suspendida o sin trazado, vehículo en mantenimiento, conductor inactivo) y conflictos. |
+| `dashboard-servicios.test.js` | 6 | Programaciones activas, servicios de hoy y servicios de una fecha con filtros. |
+| `flujo-programacion.test.js` | 4 | **Flujo completo** de la programación del servicio (ver abajo). |
 
 ## Pruebas de flujo
 
@@ -41,3 +45,12 @@ Las pruebas de cada API revisan un endpoint a la vez. Las de flujo siguen el cam
 6. Desactiva el barrio → ya no se ofrece para rutas nuevas, pero la ruta lo conserva.
 7. Cambia el recorrido y quita un barrio → el barrio que salió ya no cuenta la ruta.
 8. Sin sesión o con un token falso, rutas y barrios responden 401.
+
+**`flujo-programacion.test.js` (entrega 4)**
+
+1. Crea un turno (04:00 a 10:00) y programa una ruta los lunes, miércoles y viernes con un vehículo y un conductor.
+2. El miércoles la programación sale en los **servicios del día** (de primera, porque empieza a las 04:00); el martes y después de la fecha final no sale. El turno queda marcado como en uso.
+3. El vehículo entra a mantenimiento → la programación y el servicio del día muestran el aviso, y no se puede asignar ese vehículo a otra programación.
+4. Programar al mismo conductor en el mismo turno y día → advertencia de conflicto; si el administrador decide guardar igual, queda registrada (y se cancela).
+5. Desactivar quita la programación de los servicios del día, activarla la devuelve y cancelarla es definitivo (queda como historial).
+6. Sin programaciones activas, el turno ya se puede desactivar.
